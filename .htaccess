@@ -1,0 +1,25 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. Preserve existing files, directories, and static assets
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 2. Redirect legacy .php URLs to clean extensionless URLs (HTTP 301 Permanent Redirect)
+    # Example: /documentation.php -> /docs/introduction or /docs/
+    RewriteCond %{THE_REQUEST} \s/documentation\.php[?\s] [NC]
+    RewriteRule ^documentation\.php$ /docs/introduction [R=301,L]
+
+    # Example: /docs/something.php -> /docs/something
+    RewriteCond %{THE_REQUEST} \s/docs/([a-zA-Z0-9_-]+)\.php[?\s] [NC]
+    RewriteRule ^docs/([a-zA-Z0-9_-]+)\.php$ /docs/%1 [R=301,L]
+
+    # 3. Route /docs or /docs/ or /docs/slug to index.php router
+    RewriteRule ^docs/(.*)$ index.php?route=$1 [QSA,L]
+    RewriteRule ^docs$ index.php?route=introduction [QSA,L]
+
+    # 4. Route root / to docs/introduction
+    RewriteRule ^$ index.php?route=introduction [QSA,L]
+</IfModule>

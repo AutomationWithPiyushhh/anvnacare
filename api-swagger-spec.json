@@ -1,0 +1,292 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "ANVNA Care Healthcare Management REST API",
+    "description": "Enterprise RESTful API collection and interactive Swagger test suite for ANVNA Care digital healthcare ecosystem.\n\n### Authentication Scheme\nThis API utilizes **Session-Based Authentication** with PHP Session Cookies (`PHPSESSID`) and **Anti-CSRF Tokens** (`X-CSRF-Token` header or `csrf_token` body parameter).\n\n**Test Credentials:**\n- **Admin:** `piyush@anvnacare.com` / `admin@9986`\n- **Patient User:** `amit.kumar@anvnacare.com` / `password123`",
+    "version": "2.4.0",
+    "contact": {
+      "name": "ANVNA Care Engineering & QA Architecture Team",
+      "email": "piyush@anvnacare.com",
+      "url": "https://anvnacare.alwaysdata.net"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://anvnacare.alwaysdata.net/api",
+      "description": "Production AlwaysData Live Server"
+    },
+    {
+      "url": "http://localhost/anvnacare/api",
+      "description": "Local Development Server"
+    }
+  ],
+  "tags": [
+    { "name": "Authentication", "description": "User Sign Up, Login, and Session Lifecycle" },
+    { "name": "Medicines & Pharmacy", "description": "Pharmaceutical product catalog, search, and category filters" },
+    { "name": "Health Store Products", "description": "Supplements, devices, and wellness product queries" },
+    { "name": "Doctors Directory", "description": "Medical specialist listings, experience, and consultation fees" },
+    { "name": "Global Search", "description": "Multi-entity dynamic auto-suggest search endpoint" },
+    { "name": "Cart Management", "description": "User shopping cart operations (Add, Update, Remove, Clear)" },
+    { "name": "Wishlist", "description": "User saved products and medicines" },
+    { "name": "Addresses", "description": "Shipping address book management" },
+    { "name": "Coupons & Discounts", "description": "Promotional coupon code validation and discount calculation" },
+    { "name": "Appointments", "description": "Doctor appointment slot booking and tracking" },
+    { "name": "Orders & Checkout", "description": "Financial transactions, order placement, and fulfillment tracking" },
+    { "name": "Profile & Settings", "description": "User profile management and password security" },
+    { "name": "Admin Bug Support", "description": "Telemetry, bug ticket management, and archiving" }
+  ],
+  "paths": {
+    "/login.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Authenticate User / Admin",
+        "description": "Validates email and password credentials, creates server-side PHP session, and returns user profile metadata.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "example": "amit.kumar@anvnacare.com" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login Successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "message": { "type": "string", "example": "Login successful" },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "integer", "example": 2 },
+                        "name": { "type": "string", "example": "Amit Kumar" },
+                        "email": { "type": "string", "example": "amit.kumar@anvnacare.com" },
+                        "role": { "type": "string", "example": "user" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Invalid Credentials" },
+          "429": { "description": "Rate Limit Exceeded (Brute-force Protection)" }
+        }
+      }
+    },
+    "/register.php": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register New Patient Account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "phone", "password"],
+                "properties": {
+                  "name": { "type": "string", "example": "Piyush Sharma" },
+                  "email": { "type": "string", "example": "piyush.test@anvnacare.com" },
+                  "phone": { "type": "string", "example": "9876543210" },
+                  "password": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "User Registered Successfully" },
+          "400": { "description": "Validation Error or Duplicate Email" }
+        }
+      }
+    },
+    "/medicines.php": {
+      "get": {
+        "tags": ["Medicines & Pharmacy"],
+        "summary": "Fetch Pharmacy Medicine Catalog",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["OTC", "Prescription", "Vitamins"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["price_asc", "price_desc", "rating"] } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 8 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated List of Medicines",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "count": { "type": "integer", "example": 8 },
+                    "total": { "type": "integer", "example": 20 },
+                    "medicines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "integer", "example": 1 },
+                          "name": { "type": "string", "example": "Paracetamol 650mg (Crocin)" },
+                          "mrp": { "type": "string", "example": "30.00" },
+                          "discount_price": { "type": "string", "example": "24.00" },
+                          "category": { "type": "string", "example": "OTC" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/products.php": {
+      "get": {
+        "tags": ["Health Store Products"],
+        "summary": "Fetch Health Store Catalog",
+        "parameters": [
+          { "name": "category", "in": "query", "schema": { "type": "string", "enum": ["Devices", "Supplements", "Wellness"] } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["price_asc", "price_desc", "rating"] } }
+        ],
+        "responses": { "200": { "description": "Products Array Returned" } }
+      }
+    },
+    "/doctors.php": {
+      "get": {
+        "tags": ["Doctors Directory"],
+        "summary": "Fetch Medical Specialists Directory",
+        "parameters": [
+          { "name": "specialization", "in": "query", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["fee_asc", "fee_desc", "experience"] } }
+        ],
+        "responses": { "200": { "description": "Doctors Array Returned" } }
+      }
+    },
+    "/search.php": {
+      "get": {
+        "tags": ["Global Search"],
+        "summary": "Global Multi-Entity Auto-Suggest",
+        "parameters": [
+          { "name": "q", "in": "query", "required": true, "schema": { "type": "string", "example": "para" } }
+        ],
+        "responses": { "200": { "description": "Search Results Array Returned" } }
+      }
+    },
+    "/cart.php": {
+      "post": {
+        "tags": ["Cart Management"],
+        "summary": "Add or Update Cart Item",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action", "item_id", "item_type", "quantity"],
+                "properties": {
+                  "action": { "type": "string", "enum": ["add", "update"] },
+                  "item_id": { "type": "integer", "example": 1 },
+                  "item_type": { "type": "string", "enum": ["medicine", "product"] },
+                  "quantity": { "type": "integer", "example": 2 },
+                  "csrf_token": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Cart Item Saved Successfully" } }
+      },
+      "delete": {
+        "tags": ["Cart Management"],
+        "summary": "Remove Item from Cart",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["item_id", "item_type"],
+                "properties": {
+                  "item_id": { "type": "integer", "example": 1 },
+                  "item_type": { "type": "string", "enum": ["medicine", "product"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Item Removed from Cart" } }
+      }
+    },
+    "/coupon.php": {
+      "get": {
+        "tags": ["Coupons & Discounts"],
+        "summary": "Validate Coupon Code",
+        "parameters": [
+          { "name": "code", "in": "query", "required": true, "schema": { "type": "string", "example": "SAVE10" } },
+          { "name": "cart_value", "in": "query", "required": true, "schema": { "type": "number", "example": 500 } }
+        ],
+        "responses": { "200": { "description": "Discount Value and Validity Returned" } }
+      }
+    },
+    "/order.php": {
+      "post": {
+        "tags": ["Orders & Checkout"],
+        "summary": "Submit New Order Transaction",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["address_id", "payment_method"],
+                "properties": {
+                  "address_id": { "type": "integer", "example": 1 },
+                  "payment_method": { "type": "string", "enum": ["Card", "UPI", "NetBanking", "COD"] },
+                  "coupon_code": { "type": "string", "example": "SAVE10" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Order Placed Successfully" } }
+      }
+    },
+    "/admin-bugs.php": {
+      "post": {
+        "tags": ["Admin Bug Support"],
+        "summary": "Archive Bug Report Ticket (Admin Only)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["action", "bug_id"],
+                "properties": {
+                  "action": { "type": "string", "example": "archive" },
+                  "bug_id": { "type": "integer", "example": 1 }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Ticket Status Updated to Archived" } }
+      }
+    }
+  }
+}

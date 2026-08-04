@@ -9,6 +9,50 @@ require_once 'includes/header.php';
     </div>
 
     <div class="row g-4">
+        <!-- 0. Database Restore Utility -->
+        <div class="col-12">
+            <div class="card glass-card border-0 p-4 border-start border-4 border-success" id="dbRestoreCard" data-testid="db-restore-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h5 class="fw-bold text-success mb-1"><i class="bi bi-database-fill-gear me-2"></i> Database Seed & Restore Tool</h5>
+                        <p class="text-muted small mb-0">Re-populate or reset all 20 medicines, 20 health products, 15 doctors, 20 lab tests, users, and dummy orders into MySQL.</p>
+                    </div>
+                    <form method="POST" action="qa-playground.php">
+                        <input type="hidden" name="action" value="reset_database">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
+                        <button type="submit" class="btn btn-success px-4 py-2 fw-bold" id="resetDbBtn" data-testid="reset-db-btn" onclick="return confirm('Are you sure you want to reset and re-seed all tables (Medicines, Doctors, Lab Tests, Products)?');">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset & Seed Database Now
+                        </button>
+                    </form>
+                </div>
+                <?php
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reset_database') {
+                    if (csrf_verify($_POST['csrf_token'] ?? '')) {
+                        try {
+                            $sqlFile = __DIR__ . '/database/dummy_data.sql';
+                            if (file_exists($sqlFile)) {
+                                $sqlContent = file_get_contents($sqlFile);
+                                // Execute queries
+                                $statements = array_filter(array_map('trim', explode(';', $sqlContent)));
+                                foreach ($statements as $stmtSql) {
+                                    if (!empty($stmtSql) && !str_starts_with($stmtSql, '--')) {
+                                        $pdo->exec($stmtSql);
+                                    }
+                                }
+                                echo '<div class="alert alert-success mt-3 mb-0" role="alert" data-testid="db-reset-success"><i class="bi bi-check-circle-fill me-2"></i> Database has been successfully reset and populated with seed data across all modules!</div>';
+                            } else {
+                                echo '<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> SQL file not found at path: ' . htmlspecialchars($sqlFile) . '</div>';
+                            }
+                        } catch (PDOException $ex) {
+                            echo '<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> Database Reset Error: ' . htmlspecialchars($ex->getMessage()) . '</div>';
+                        }
+                    } else {
+                        echo '<div class="alert alert-danger mt-3 mb-0" role="alert">CSRF Token Verification Failed.</div>';
+                    }
+                }
+                ?>
+            </div>
+        </div>
         <!-- 1. Native JS Alerts -->
         <div class="col-md-6">
             <div class="card glass-card border-0 p-4 h-100" id="alertsCard" data-testid="alerts-card">
