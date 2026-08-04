@@ -124,6 +124,9 @@ if (isset($_SESSION['user_id'])) {
                                 <li><a class="dropdown-item py-2" href="orders.php" id="dropdownOrders" data-testid="dropdown-orders"><i class="bi bi-box-seam me-2 text-success"></i> My Orders</a></li>
                                 <li><a class="dropdown-item py-2" href="appointments.php" id="dropdownAppointments" data-testid="dropdown-appointments"><i class="bi bi-calendar-event me-2 text-success"></i> Appointments</a></li>
                                 <li><a class="dropdown-item py-2" href="wishlist.php" id="dropdownWishlist" data-testid="dropdown-wishlist"><i class="bi bi-heart me-2 text-success"></i> Wishlist</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item py-2" href="my-bug-reports.php" id="dropdownMyBugs" data-testid="dropdown-my-bugs"><i class="bi bi-journal-text me-2 text-primary"></i> My Bug Reports</a></li>
+                                <li><a class="dropdown-item py-2" href="bug-report.php" id="dropdownReportBug" data-testid="dropdown-report-bug"><i class="bi bi-bug me-2 text-warning"></i> Report a Bug</a></li>
                                 <?php if ($_SESSION['user_role'] === 'admin'): ?>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item py-2 fw-bold text-primary" href="admin/index.php" id="dropdownAdminPanel" data-testid="dropdown-admin-panel"><i class="bi bi-shield-lock-fill me-2"></i> Admin Panel</a></li>

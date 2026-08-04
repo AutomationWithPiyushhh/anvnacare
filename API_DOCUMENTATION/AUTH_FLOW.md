@@ -367,7 +367,7 @@ How it works:
 
 | Role  | Email                      | Password    |
 |-------|----------------------------|-------------|
-| admin | admin@anvnacare.com        | password123 |
+| admin | piyush@anvnacare.com        | admin@9986 |
 | user  | amit.kumar@anvnacare.com   | password123 |
 | user  | priya.sharma@anvnacare.com | password123 |
 | user  | rohan.verma@anvnacare.com  | password123 |

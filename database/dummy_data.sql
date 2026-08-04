@@ -17,10 +17,9 @@ DELETE FROM products;
 DELETE FROM doctors;
 DELETE FROM tests;
 
--- 1. Insert Users (Password for all is 'password123' hashed with bcrypt)
--- Hash: $2y$10$hER4zMrSLBwi979c9lBYg.6BTVvXG6aiPB7wBxX3gkfaodnGxgvle
+-- 1. Insert Users (Admin password is 'admin@9986', User password is 'password123')
 INSERT INTO users (id, name, email, phone, password, role) VALUES
-(1, 'System Admin', 'admin@anvnacare.com', '9876543210', '$2y$10$hER4zMrSLBwi979c9lBYg.6BTVvXG6aiPB7wBxX3gkfaodnGxgvle', 'admin'),
+(1, 'Piyush Admin', 'piyush@anvnacare.com', '9876543210', '$2y$10$OZSB0cy5PIcqKvyOAFEgVOQxKRRy1UI4Pei1M0ivN.laFVJXml3j2', 'admin'),
 (2, 'Amit Kumar', 'amit.kumar@anvnacare.com', '9876543211', '$2y$10$hER4zMrSLBwi979c9lBYg.6BTVvXG6aiPB7wBxX3gkfaodnGxgvle', 'user'),
 (3, 'Priya Sharma', 'priya.sharma@anvnacare.com', '9876543212', '$2y$10$hER4zMrSLBwi979c9lBYg.6BTVvXG6aiPB7wBxX3gkfaodnGxgvle', 'user'),
 (4, 'Rohan Verma', 'rohan.verma@anvnacare.com', '9876543213', '$2y$10$hER4zMrSLBwi979c9lBYg.6BTVvXG6aiPB7wBxX3gkfaodnGxgvle', 'user'),
@@ -224,3 +223,14 @@ INSERT INTO order_items (order_id, item_type, item_id, price, quantity) VALUES
 (18, 'medicine', 8, 99.00, 1),
 (19, 'medicine', 9, 149.00, 1),
 (20, 'medicine', 10, 22.00, 1);
+
+-- Seed Bug Reports Data
+INSERT INTO bug_reports (ticket_id, user_id, user_name, user_email, subject, module, severity, description, steps_to_reproduce, expected_result, actual_result, additional_notes, browser, browser_version, os, device, screen_resolution, user_agent, current_url, ip_address, status, admin_notes, created_at) VALUES
+('BUG-20260803-1001', 2, 'Piyush Sharma', 'piyush.qa@example.com', 'Cart badge total count not updating immediately after adding item', 'Cart', 'Medium', 'When clicking Add to Cart on the medicines page, the badge count in header takes multiple refreshes to update.', '1. Go to medicines.php\n2. Click Add to Cart on Paracetamol\n3. Observe header cart badge', 'Cart badge should update count automatically.', 'Cart badge counter stays at old value until hard refresh.', 'Tested on Chrome 120.', 'Chrome', '120.0.0.0', 'Windows 11', 'Desktop', '1920x1080', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'https://anvnacare.alwaysdata.net/medicines.php', '127.0.0.1', 'Open', 'Investigating cart counter badge state in header.php', NOW() - INTERVAL 2 DAY),
+
+('BUG-20260803-1002', 3, 'Ananya Sen', 'ananya.sen@example.com', 'Checkout address modal fails to save new PIN code', 'Payments', 'High', 'Attempting to add a new address during step 1 of checkout throws a validation error on 6-digit pin code.', '1. Go to checkout.php\n2. Click Add New Address\n3. Enter 6-digit pincode 201301\n4. Submit', 'Address should save successfully.', 'Form reports invalid pincode format error.', 'Reproduced on Firefox.', 'Firefox', '121.0.0.0', 'MacOS', 'Desktop', '1440x900', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 'https://anvnacare.alwaysdata.net/checkout.php', '127.0.0.1', 'In Progress', 'Fix pending in api/address.php endpoint validation.', NOW() - INTERVAL 1 DAY),
+
+('BUG-20260803-1003', 4, 'Rahul Dravid', 'rahul.d@example.com', 'Doctor consultation booking time slot dropdown disabled', 'Appointments', 'Critical', 'Unable to pick time slots for Dr. Ananya Sharma consultation on doctor-details.php', '1. Open doctors.php\n2. Select Dr. Ananya Sharma\n3. Pick date tomorrow\n4. Check time slot dropdown', 'Dropdown should list available 30-min slots.', 'Dropdown remains disabled regardless of date selected.', 'Blocking telemedicine bookings.', 'Edge', '119.0.0.0', 'Windows 11', 'Desktop', '2560x1440', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 'https://anvnacare.alwaysdata.net/doctor-details.php?id=1', '127.0.0.1', 'Resolved', 'Slot generation logic updated and verified.', NOW() - INTERVAL 3 DAY),
+
+('BUG-20260803-1004', 5, 'Sneha Patel', 'sneha.patel@example.com', 'Lab test discount price displaying negative savings', 'Lab Tests', 'Low', 'Total Health Checkup package shows discount price higher than MRP.', '1. Open lab-tests.php\n2. Inspect Total Health Checkup card', 'Discount price should be lower than MRP.', 'Discount price shows MRP + 50.', 'Typo in pricing data.', 'Chrome', '120.0.0.0', 'Android', 'Mobile', '390x844', 'Mozilla/5.0 (Linux; Android 13; Pixel 7)', 'https://anvnacare.alwaysdata.net/lab-tests.php', '127.0.0.1', 'Closed', 'Price corrected in tests database table.', NOW() - INTERVAL 5 DAY);
+

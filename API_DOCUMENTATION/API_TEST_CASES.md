@@ -41,7 +41,7 @@
 | TC-LOG-01 | Login with valid email and password | ✅ Positive | email=amit.kumar@anvnacare.com, password=password123 | 200 | success:true, user.id present |
 | TC-LOG-02 | Login sets PHPSESSID cookie | ✅ Positive | Valid credentials | 200 | PHPSESSID cookie in response |
 | TC-LOG-03 | Login response contains user object | ✅ Positive | Valid credentials | 200 | user.id, user.name, user.email, user.role |
-| TC-LOG-04 | Login as admin user | ✅ Positive | email=admin@anvnacare.com, password=password123 | 200 | user.role='admin' |
+| TC-LOG-04 | Login as admin user | ✅ Positive | email=piyush@anvnacare.com, password=admin@9986 | 200 | user.role='admin' |
 | TC-LOG-05 | Login with wrong password | ❌ Negative | password=wrongpass | 401 | "Invalid email or password." |
 | TC-LOG-06 | Login with non-existent email | ❌ Negative | email=nobody@test.com | 401 | success:false |
 | TC-LOG-07 | Login with empty email | ❌ Negative | email="" | 400 | "Email and Password are required." |

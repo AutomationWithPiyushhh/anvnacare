@@ -149,8 +149,8 @@ document.addEventListener('DOMContentLoaded', function () {
             roleBadge.innerText = 'Role: Admin';
             roleBadge.className = 'badge bg-warning-subtle text-warning-emphasis border';
             // Auto fill helper for admin automation testing
-            emailInput.value = 'admin@anvnacare.com';
-            passwordInput.value = 'password123';
+            emailInput.value = 'piyush@anvnacare.com';
+            passwordInput.value = 'admin@9986';
         });
     }
 

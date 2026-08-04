@@ -285,7 +285,7 @@ GET  https://anvnacare.alwaysdata.net/api/coupon.php?code=SAVE10&cart_value=500
 
 | Role   | Email                        | Password     |
 |--------|------------------------------|--------------|
-| Admin  | admin@anvnacare.com          | password123  |
+| Admin  | piyush@anvnacare.com          | admin@9986   |
 | User   | amit.kumar@anvnacare.com     | password123  |
 | User   | priya.sharma@anvnacare.com   | password123  |
 | User   | rohan.verma@anvnacare.com    | password123  |

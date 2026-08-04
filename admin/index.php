@@ -19,6 +19,8 @@ try {
     $orderCount = $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn();
     $revenue = $pdo->query("SELECT SUM(net_amount) FROM orders WHERE payment_status = 'Paid'")->fetchColumn() ?: 0.00;
     $appCount = $pdo->query("SELECT COUNT(*) FROM appointments")->fetchColumn();
+    $bugCount = $pdo->query("SELECT COUNT(*) FROM bug_reports")->fetchColumn();
+    $openBugCount = $pdo->query("SELECT COUNT(*) FROM bug_reports WHERE status = 'Open'")->fetchColumn();
 
     // Helper function to build page URL
     function getPageUrl($paramName, $pageValue) {
@@ -173,6 +175,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <a class="nav-link-admin" id="v-pills-orders-tab" data-bs-toggle="pill" href="#v-pills-orders" role="tab" aria-controls="v-pills-orders" aria-selected="false" data-testid="tab-orders">
                     <i class="bi bi-box-seam"></i> Patient Orders
                 </a>
+                <a class="nav-link-admin" href="bug-reports.php" id="adminNavBugsLink" data-testid="tab-bugs">
+                    <i class="bi bi-bug-fill text-warning"></i> Bug Reports <span class="badge bg-warning text-dark ms-1" data-testid="open-bugs-badge"><?= $openBugCount ?></span>
+                </a>
             </div>
 
             <hr class="text-secondary mt-5">
@@ -238,6 +243,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                 </div>
                                 <span class="text-success metric-icon"><i class="bi bi-currency-rupee"></i></span>
                             </div>
+                        </div>
+                        <div class="col-md-4 col-lg-3">
+                            <a href="bug-reports.php" class="text-decoration-none">
+                                <div class="card admin-card p-3 bg-white d-flex flex-row align-items-center justify-content-between border-start border-warning border-4">
+                                    <div>
+                                        <span class="text-muted small fw-bold">BUG REPORTS</span>
+                                        <h3 class="fw-bold text-dark mt-1" data-testid="metric-bugs"><?= $bugCount ?> <span class="fs-6 text-warning fw-normal">(<?= $openBugCount ?> Open)</span></h3>
+                                    </div>
+                                    <span class="text-warning metric-icon"><i class="bi bi-bug-fill"></i></span>
+                                </div>
+                            </a>
                         </div>
                     </div>
 

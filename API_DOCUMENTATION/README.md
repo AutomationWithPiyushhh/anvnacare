@@ -108,7 +108,7 @@
 
 | Role  | Email                        | Password     |
 |-------|------------------------------|--------------|
-| Admin | admin@anvnacare.com          | password123  |
+| Admin | piyush@anvnacare.com          | admin@9986   |
 | User  | amit.kumar@anvnacare.com     | password123  |
 | User  | priya.sharma@anvnacare.com   | password123  |
 | User  | rohan.verma@anvnacare.com    | password123  |
