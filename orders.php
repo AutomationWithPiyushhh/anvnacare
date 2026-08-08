@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login");
     exit;
 }
 
@@ -117,7 +117,7 @@ try {
                 <div class="text-center py-5 glass-card border-0" id="emptyOrders" data-testid="empty-orders-box">
                     <i class="bi bi-box-seam text-muted" style="font-size: 3.5rem;"></i>
                     <p class="text-muted mt-2">You have not placed any orders yet.</p>
-                    <a href="medicines.php" class="btn btn-primary-custom btn-sm" id="shopMedsBtn" data-testid="shop-meds-btn">Shop Medicines</a>
+                    <a href="medicines" class="btn btn-primary-custom btn-sm" id="shopMedsBtn" data-testid="shop-meds-btn">Shop Medicines</a>
                 </div>
             <?php else: ?>
                 <div class="accordion" id="ordersAccordion" data-testid="orders-accordion">
@@ -133,65 +133,44 @@ try {
                             WHERE oi.order_id = ?");
                         $itemsStmt->execute([$order['id']]);
                         $orderItems = $itemsStmt->fetchAll();
-
-                        $collapseId = "collapse-" . $order['id'];
-                        $headerId = "header-" . $order['id'];
                         ?>
-                        
-                        <!-- Order Card Item (Accordion style) -->
-                        <div class="accordion-item glass-card border-0 mb-3" data-testid="order-accordion-item" id="order-card-<?= $order['id'] ?>">
-                            <h2 class="accordion-header" id="<?= $headerId ?>">
-                                <button class="accordion-button collapsed bg-transparent py-3" type="button" data-bs-toggle="collapse" data-bs-target="#<?= $collapseId ?>" aria-expanded="false" aria-controls="<?= $collapseId ?>" data-testid="order-accordion-btn-<?= $order['id'] ?>">
-                                    <div class="d-flex flex-wrap justify-content-between align-items-center w-100 pe-3 gap-3">
+
+                        <div class="accordion-item border-0 mb-3 shadow-sm rounded overflow-hidden" data-testid="order-item-card-<?= $order['id'] ?>">
+                            <h2 class="accordion-header" id="heading<?= $order['id'] ?>">
+                                <button class="accordion-button <?= $index !== 0 ? 'collapsed' : '' ?> bg-light text-dark fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse<?= $order['id'] ?>" aria-expanded="<?= $index === 0 ? 'true' : 'false' ?>" aria-controls="collapse<?= $order['id'] ?>" id="orderAccordionHeader-<?= $order['id'] ?>" data-testid="order-accordion-header">
+                                    <div class="d-flex justify-content-between align-items-center w-100 me-3 flex-wrap gap-2">
                                         <div>
-                                            <span class="text-muted small d-block">ORDER NUMBER</span>
-                                            <strong class="text-success" data-testid="order-number"><?= $order['order_number'] ?></strong>
+                                            <span class="text-success fw-bold" id="orderNum-<?= $order['id'] ?>" data-testid="order-number">Order #<?= htmlspecialchars($order['order_number']) ?></span>
+                                            <small class="text-muted ms-2">(<?= date('M d, Y', strtotime($order['created_at'])) ?>)</small>
                                         </div>
-                                        <div>
-                                            <span class="text-muted small d-block">DATE PLACED</span>
-                                            <strong class="text-dark"><?= date('Y-m-d H:i', strtotime($order['created_at'])) ?></strong>
-                                        </div>
-                                        <div>
-                                            <span class="text-muted small d-block">NET PAYABLE</span>
-                                            <strong class="text-dark">₹<?= number_format($order['net_amount'], 2) ?></strong>
-                                        </div>
-                                        <div>
-                                            <span class="text-muted small d-block">ORDER STATUS</span>
-                                            <?php 
-                                            $badgeClass = 'bg-secondary';
-                                            if ($order['order_status'] === 'Placed') $badgeClass = 'bg-info text-dark';
-                                            if ($order['order_status'] === 'Processing') $badgeClass = 'bg-warning text-dark';
-                                            if ($order['order_status'] === 'Shipped') $badgeClass = 'bg-primary';
-                                            if ($order['order_status'] === 'Delivered') $badgeClass = 'bg-success';
-                                            if ($order['order_status'] === 'Cancelled') $badgeClass = 'bg-danger';
-                                            ?>
-                                            <span class="badge <?= $badgeClass ?>" data-testid="order-status-badge"><?= $order['order_status'] ?></span>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="badge bg-success-subtle text-success px-3 py-1" id="orderStatus-<?= $order['id'] ?>" data-testid="order-status"><?= htmlspecialchars($order['order_status']) ?></span>
+                                            <span class="fw-bold text-dark" id="orderNetAmt-<?= $order['id'] ?>" data-testid="order-net-amount">₹<?= number_format($order['net_amount'], 2) ?></span>
                                         </div>
                                     </div>
                                 </button>
                             </h2>
-                            <div id="<?= $collapseId ?>" class="accordion-collapse collapse" aria-labelledby="<?= $headerId ?>" data-bs-parent="#ordersAccordion" data-testid="order-collapse-panel">
-                                <div class="accordion-body border-top p-4 bg-light bg-opacity-25">
-                                    <h6 class="fw-bold mb-3 text-success">Purchased Items Summary</h6>
-                                    
-                                    <!-- Items table -->
-                                    <div class="table-responsive mb-4">
-                                        <table class="table table-sm align-middle bg-white rounded shadow-sm">
+                            <div id="collapse<?= $order['id'] ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>" aria-labelledby="heading<?= $order['id'] ?>" data-bs-parent="#ordersAccordion">
+                                <div class="accordion-body bg-white p-4">
+
+                                    <h6 class="fw-bold text-secondary mb-3">Purchased Items</h6>
+                                    <div class="table-responsive mb-3">
+                                        <table class="table align-middle table-sm" data-testid="order-items-table">
                                             <thead>
-                                                <tr class="text-muted small">
-                                                    <th class="ps-3">Item Name</th>
+                                                <tr class="table-light">
+                                                    <th>Item Description</th>
                                                     <th>Type</th>
-                                                    <th class="text-center">Quantity</th>
-                                                    <th class="text-end pe-3">Unit Price</th>
+                                                    <th class="text-center">Qty</th>
+                                                    <th class="text-end">Price</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 <?php foreach ($orderItems as $item): ?>
                                                     <tr>
-                                                        <td class="ps-3 fw-semibold text-dark"><?= htmlspecialchars($item['item_name']) ?></td>
-                                                        <td class="text-capitalize"><?= $item['item_type'] ?></td>
+                                                        <td class="fw-medium text-dark"><?= htmlspecialchars($item['item_name']) ?></td>
+                                                        <td><span class="badge bg-secondary"><?= ucfirst($item['item_type']) ?></span></td>
                                                         <td class="text-center"><?= $item['quantity'] ?></td>
-                                                        <td class="text-end pe-3 fw-bold text-success">₹<?= number_format($item['price'], 2) ?></td>
+                                                        <td class="text-end fw-semibold text-success">₹<?= number_format($item['price'], 2) ?></td>
                                                     </tr>
                                                 <?php endforeach; ?>
                                             </tbody>
@@ -209,7 +188,7 @@ try {
 
                                         <!-- Invoice Button -->
                                         <div class="col-md-5 text-md-end">
-                                            <a href="orders.php?download_invoice=<?= $order['id'] ?>" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-2" id="downloadInvoiceBtn-<?= $order['id'] ?>" data-testid="download-invoice-btn">
+                                            <a href="orders?download_invoice=<?= $order['id'] ?>" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-2" id="downloadInvoiceBtn-<?= $order['id'] ?>" data-testid="download-invoice-btn">
                                                 <i class="bi bi-file-earmark-arrow-down-fill"></i> Download Invoice Bill (TXT)
                                             </a>
                                         </div>

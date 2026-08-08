@@ -3,7 +3,7 @@ require_once 'includes/header.php';
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) {
-    header("Location: doctors.php");
+    header("Location: doctors");
     exit;
 }
 
@@ -13,7 +13,7 @@ try {
     $doc = $stmt->fetch();
 
     if (!$doc) {
-        header("Location: 404.php");
+        header("Location: 404");
         exit;
     }
 
@@ -29,7 +29,7 @@ try {
 <div class="container my-4">
     <!-- Back Navigation -->
     <div class="mb-3">
-        <a href="doctors.php" class="text-success text-decoration-none fw-semibold" id="backToDoctors" data-testid="back-to-doctors-link">
+        <a href="doctors" class="text-success text-decoration-none fw-semibold" id="backToDoctors" data-testid="back-to-doctors-link">
             <i class="bi bi-arrow-left"></i> Back to Doctors
         </a>
     </div>
@@ -160,10 +160,12 @@ document.addEventListener('DOMContentLoaded', function () {
         loader.classList.remove('d-none');
 
         setTimeout(() => {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             fetch('api/appointments.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
                 },
                 body: JSON.stringify({
                     action: 'book',
@@ -185,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.success) {
                     showToast(data.message, 'success');
                     setTimeout(() => {
-                        window.location.href = 'appointments.php';
+                        window.location.href = 'appointments';
                     }, 1200);
                 }
             })
@@ -196,7 +198,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 showToast(err.message, 'danger');
                 if (err.message.includes('login') || err.message.includes('Unauthorized')) {
                     setTimeout(() => {
-                        window.location.href = 'login.php';
+                        window.location.href = 'login';
                     }, 1000);
                 }
             });

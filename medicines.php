@@ -73,7 +73,7 @@ try {
     <div class="row mb-4 align-items-center g-3">
         <!-- Search bar -->
         <div class="col-md-5">
-            <form method="GET" action="medicines.php" id="medicineSearchForm" data-testid="medicine-search-form">
+            <form method="GET" action="medicines" id="medicineSearchForm" data-testid="medicine-search-form">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Search medicines..." name="search" id="medSearchInput" data-testid="med-search-input" value="<?= htmlspecialchars($searchQuery) ?>">
                     <button class="btn btn-success" type="submit" id="medSearchSubmit" data-testid="med-search-submit">Search</button>
@@ -160,7 +160,7 @@ try {
                                     <span class="badge bg-light text-success border"><?= $med['category'] ?></span>
                                 </div>
                                 <h6 class="fw-bold text-dark mb-1 text-truncate" id="med-name-<?= $med['id'] ?>" data-testid="med-name">
-                                    <a href="medicine-details.php?id=<?= $med['id'] ?>" class="text-decoration-none text-dark hover-accent"><?= htmlspecialchars($med['name']) ?></a>
+                                    <a href="medicine-details?id=<?= $med['id'] ?>" class="text-decoration-none text-dark hover-accent"><?= htmlspecialchars($med['name']) ?></a>
                                 </h6>
                                 <p class="text-muted small mb-2"><?= htmlspecialchars($med['manufacturer']) ?></p>
                                 <div class="d-flex align-items-center mb-2">
@@ -233,7 +233,7 @@ function applyFilters() {
         manufacturer = cb.value;
     });
 
-    let url = `medicines.php?sort=${sortBy}&search=${encodeURIComponent(search)}`;
+    let url = `medicines?sort=${sortBy}&search=${encodeURIComponent(search)}`;
     if (category) url += `&category=${encodeURIComponent(category)}`;
     if (manufacturer) url += `&manufacturer=${encodeURIComponent(manufacturer)}`;
 
@@ -241,7 +241,7 @@ function applyFilters() {
 }
 
 function clearFilters() {
-    window.location.href = 'medicines.php';
+    window.location.href = 'medicines';
 }
 
 // Infinite Scroll logic
@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                     <span class="badge bg-light text-success border">${med.category}</span>
                                 </div>
                                 <h6 class="fw-bold text-dark mb-1 text-truncate" id="med-name-${med.id}" data-testid="med-name">
-                                    <a href="medicine-details.php?id=${med.id}" class="text-decoration-none text-dark hover-accent">${med.name}</a>
+                                    <a href="medicine-details?id=${med.id}" class="text-decoration-none text-dark hover-accent">${med.name}</a>
                                 </h6>
                                 <p class="text-muted small mb-2">${med.manufacturer}</p>
                                 <div class="d-flex align-items-center mb-2">

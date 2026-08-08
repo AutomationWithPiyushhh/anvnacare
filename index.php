@@ -18,10 +18,10 @@ require_once 'includes/header.php';
                     Order medicines, book face-to-face consults with top doctors, and request home-sample collections for laboratory diagnostic tests. Simple, fast, and secure.
                 </p>
                 <div class="d-flex flex-wrap gap-3">
-                    <a href="medicines.php" class="btn btn-primary-custom btn-lg d-flex align-items-center gap-2" id="heroOrderBtn" data-testid="hero-order-btn">
+                    <a href="medicines" class="btn btn-primary-custom btn-lg d-flex align-items-center gap-2" id="heroOrderBtn" data-testid="hero-order-btn">
                         <i class="bi bi-capsule"></i> Order Medicines
                     </a>
-                    <a href="doctors.php" class="btn btn-secondary-custom btn-lg d-flex align-items-center gap-2" id="heroConsultBtn" data-testid="hero-consult-btn">
+                    <a href="doctors" class="btn btn-secondary-custom btn-lg d-flex align-items-center gap-2" id="heroConsultBtn" data-testid="hero-consult-btn">
                         <i class="bi bi-person-heart"></i> Book Consultation
                     </a>
                 </div>
@@ -75,7 +75,7 @@ require_once 'includes/header.php';
                 </div>
                 <h4 class="fw-bold mb-2">Pharmacy</h4>
                 <p class="text-muted small mb-3">Get genuine prescription and OTC medicines delivered straight to your doorstep.</p>
-                <a href="medicines.php" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoPharmacy" data-testid="btn-go-pharmacy">Buy Medicines</a>
+                <a href="medicines" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoPharmacy" data-testid="btn-go-pharmacy">Buy Medicines</a>
             </div>
         </div>
         
@@ -87,7 +87,7 @@ require_once 'includes/header.php';
                 </div>
                 <h4 class="fw-bold mb-2">Doctor Consult</h4>
                 <p class="text-muted small mb-3">Book slots with top physicians across 15+ specialities for virtual or physical clinic checkups.</p>
-                <a href="doctors.php" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoDoctors" data-testid="btn-go-doctors">Consult Now</a>
+                <a href="doctors" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoDoctors" data-testid="btn-go-doctors">Consult Now</a>
             </div>
         </div>
 
@@ -99,7 +99,7 @@ require_once 'includes/header.php';
                 </div>
                 <h4 class="fw-bold mb-2">Lab Tests</h4>
                 <p class="text-muted small mb-3">Schedule home sample collection for diagnostic checks. Accurate certified lab reports.</p>
-                <a href="lab-tests.php" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoLabs" data-testid="btn-go-labs">Book Lab Test</a>
+                <a href="lab-tests" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoLabs" data-testid="btn-go-labs">Book Lab Test</a>
             </div>
         </div>
 
@@ -111,7 +111,7 @@ require_once 'includes/header.php';
                 </div>
                 <h4 class="fw-bold mb-2">Health Store</h4>
                 <p class="text-muted small mb-3">Explore health devices, protein supplements, vitamins, and regular daily personal care items.</p>
-                <a href="health-store.php" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoStore" data-testid="btn-go-store">Shop Store</a>
+                <a href="health-store" class="btn btn-outline-primary-custom w-100 mt-auto" id="btnGoStore" data-testid="btn-go-store">Shop Store</a>
             </div>
         </div>
     </div>
@@ -121,7 +121,7 @@ require_once 'includes/header.php';
 <div class="container my-5 py-3">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold mb-0" id="featuredMedHeader" data-testid="featured-med-header">Best Selling Medicines</h2>
-        <a href="medicines.php" class="text-success fw-semibold text-decoration-none" id="viewAllMedsLink" data-testid="view-all-meds-link">View All <i class="bi bi-arrow-right"></i></a>
+        <a href="medicines" class="text-success fw-semibold text-decoration-none" id="viewAllMedsLink" data-testid="view-all-meds-link">View All <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-4">
         <?php
@@ -171,7 +171,7 @@ require_once 'includes/header.php';
             <h3 class="fw-bold mb-1"><i class="bi bi-tags-fill me-2"></i> Get Flat 10% Discount on First Order</h3>
             <p class="mb-0 text-white-50">Apply coupon code <strong class="text-white bg-dark px-2 py-1 rounded" id="couponCodeWelcome" data-testid="coupon-code-welcome">WELCOME</strong> during checkout. Minimum value ₹500.</p>
         </div>
-        <a href="medicines.php" class="btn btn-light text-success fw-bold px-4 py-2" id="couponShopBtn" data-testid="coupon-shop-btn" style="border-radius: var(--border-radius-sm)">Shop Now</a>
+        <a href="medicines" class="btn btn-light text-success fw-bold px-4 py-2" id="couponShopBtn" data-testid="coupon-shop-btn" style="border-radius: var(--border-radius-sm)">Shop Now</a>
     </div>
 </div>
 
@@ -179,7 +179,7 @@ require_once 'includes/header.php';
 <div class="container my-5 py-3">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold mb-0" id="featuredTestHeader" data-testid="featured-test-header">Popular Diagnostic Packages</h2>
-        <a href="lab-tests.php" class="text-success fw-semibold text-decoration-none" id="viewAllTestsLink" data-testid="view-all-tests-link">View All <i class="bi bi-arrow-right"></i></a>
+        <a href="lab-tests" class="text-success fw-semibold text-decoration-none" id="viewAllTestsLink" data-testid="view-all-tests-link">View All <i class="bi bi-arrow-right"></i></a>
     </div>
     <div class="row g-4">
         <?php

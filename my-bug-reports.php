@@ -7,7 +7,7 @@ require_once __DIR__ . '/config/database.php';
 
 // Access Control: Require logged-in user
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php?redirect=" . urlencode('my-bug-reports.php'));
+    header("Location: login?redirect=" . urlencode('my-bug-reports'));
     exit;
 }
 
@@ -26,8 +26,8 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.php" class="text-success text-decoration-none"><i class="bi bi-house-door me-1"></i> Home</a></li>
-            <li class="breadcrumb-item"><a href="dashboard.php" class="text-success text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="index" class="text-success text-decoration-none"><i class="bi bi-house-door me-1"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="dashboard" class="text-success text-decoration-none">Dashboard</a></li>
             <li class="breadcrumb-item active" aria-current="page">My Bug Reports</li>
         </ol>
     </nav>
@@ -38,7 +38,7 @@ require_once __DIR__ . '/includes/header.php';
             <h2 class="fw-bold text-success mb-1"><i class="bi bi-journal-text me-2"></i> My Bug Reports & Support Tickets</h2>
             <p class="text-muted mb-0">Track the resolution status of support tickets and technical bugs reported by you.</p>
         </div>
-        <a href="bug-report.php" class="btn btn-primary-custom d-flex align-items-center gap-2" id="newReportBtn" data-testid="new-report-btn">
+        <a href="bug-report" class="btn btn-primary-custom d-flex align-items-center gap-2" id="newReportBtn" data-testid="new-report-btn">
             <i class="bi bi-plus-lg"></i> Submit New Bug Report
         </a>
     </div>
@@ -48,7 +48,7 @@ require_once __DIR__ . '/includes/header.php';
             <i class="bi bi-shield-check display-1 text-success opacity-50 mb-3 d-block"></i>
             <h4 class="fw-bold text-dark">No Bug Reports Found</h4>
             <p class="text-muted max-w-md mx-auto mb-4">You have not submitted any technical bug reports yet. If you ever encounter an issue while using ANVNA Care, let us know!</p>
-            <a href="bug-report.php" class="btn btn-outline-primary-custom px-4" id="emptyReportBtn" data-testid="empty-report-btn">
+            <a href="bug-report" class="btn btn-outline-primary-custom px-4" id="emptyReportBtn" data-testid="empty-report-btn">
                 <i class="bi bi-bug me-1"></i> Report an Issue
             </a>
         </div>

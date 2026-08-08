@@ -65,7 +65,7 @@ if (isset($_SESSION['user_id'])) {
     <nav class="navbar navbar-expand-lg navbar-light py-2">
         <div class="container">
             <!-- Brand Logo -->
-            <a class="navbar-brand d-flex align-items-center" href="index.php" id="brandLogoLink" data-testid="brand-logo-link">
+            <a class="navbar-brand d-flex align-items-center" href="index" id="brandLogoLink" data-testid="brand-logo-link">
                 <img src="assets/images/logo.svg" alt="ANVNA Care Logo" id="brandLogoImg" data-testid="brand-logo-img">
             </a>
 
@@ -79,16 +79,16 @@ if (isset($_SESSION['user_id'])) {
                 <!-- Nav Links -->
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link px-3 fw-medium" href="medicines.php" id="navPharmacy" data-testid="nav-pharmacy">Pharmacy</a>
+                        <a class="nav-link px-3 fw-medium" href="medicines" id="navPharmacy" data-testid="nav-pharmacy">Pharmacy</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 fw-medium" href="doctors.php" id="navDoctors" data-testid="nav-doctors">Consult Doctors</a>
+                        <a class="nav-link px-3 fw-medium" href="doctors" id="navDoctors" data-testid="nav-doctors">Consult Doctors</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 fw-medium" href="lab-tests.php" id="navDiagnostics" data-testid="nav-diagnostics">Lab Tests</a>
+                        <a class="nav-link px-3 fw-medium" href="lab-tests" id="navDiagnostics" data-testid="nav-diagnostics">Lab Tests</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link px-3 fw-medium" href="health-store.php" id="navStore" data-testid="nav-store">Health Store</a>
+                        <a class="nav-link px-3 fw-medium" href="health-store" id="navStore" data-testid="nav-store">Health Store</a>
                     </li>
                 </ul>
 
@@ -107,7 +107,7 @@ if (isset($_SESSION['user_id'])) {
                 <!-- Right Side Actions (Cart & Auth) -->
                 <div class="d-flex align-items-center gap-3">
                     <!-- Cart -->
-                    <a class="btn position-relative px-2 py-1" href="cart.php" id="navCart" data-testid="nav-cart" aria-label="Shopping Cart">
+                    <a class="btn position-relative px-2 py-1" href="cart" id="navCart" data-testid="nav-cart" aria-label="Shopping Cart">
                         <i class="bi bi-cart3 fs-4 text-success"></i>
                         <span class="cart-badge" id="navCartCount" data-testid="nav-cart-count"><?= $cartCount ?></span>
                     </a>
@@ -119,27 +119,27 @@ if (isset($_SESSION['user_id'])) {
                                 <i class="bi bi-person-circle fs-5"></i> Hello, <?= htmlspecialchars(explode(' ', $_SESSION['user_name'])[0]) ?>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2 mt-2" aria-labelledby="userMenuDropdown" data-testid="user-dropdown-list">
-                                <li><a class="dropdown-item py-2" href="dashboard.php" id="dropdownDashboard" data-testid="dropdown-dashboard"><i class="bi bi-speedometer2 me-2 text-success"></i> Dashboard</a></li>
-                                <li><a class="dropdown-item py-2" href="profile.php" id="dropdownProfile" data-testid="dropdown-profile"><i class="bi bi-person me-2 text-success"></i> My Profile</a></li>
-                                <li><a class="dropdown-item py-2" href="orders.php" id="dropdownOrders" data-testid="dropdown-orders"><i class="bi bi-box-seam me-2 text-success"></i> My Orders</a></li>
-                                <li><a class="dropdown-item py-2" href="appointments.php" id="dropdownAppointments" data-testid="dropdown-appointments"><i class="bi bi-calendar-event me-2 text-success"></i> Appointments</a></li>
-                                <li><a class="dropdown-item py-2" href="wishlist.php" id="dropdownWishlist" data-testid="dropdown-wishlist"><i class="bi bi-heart me-2 text-success"></i> Wishlist</a></li>
+                                <li><a class="dropdown-item py-2" href="dashboard" id="dropdownDashboard" data-testid="dropdown-dashboard"><i class="bi bi-speedometer2 me-2 text-success"></i> Dashboard</a></li>
+                                <li><a class="dropdown-item py-2" href="profile" id="dropdownProfile" data-testid="dropdown-profile"><i class="bi bi-person me-2 text-success"></i> My Profile</a></li>
+                                <li><a class="dropdown-item py-2" href="orders" id="dropdownOrders" data-testid="dropdown-orders"><i class="bi bi-box-seam me-2 text-success"></i> My Orders</a></li>
+                                <li><a class="dropdown-item py-2" href="appointments" id="dropdownAppointments" data-testid="dropdown-appointments"><i class="bi bi-calendar-event me-2 text-success"></i> Appointments</a></li>
+                                <li><a class="dropdown-item py-2" href="wishlist" id="dropdownWishlist" data-testid="dropdown-wishlist"><i class="bi bi-heart me-2 text-success"></i> Wishlist</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item py-2" href="my-bug-reports.php" id="dropdownMyBugs" data-testid="dropdown-my-bugs"><i class="bi bi-journal-text me-2 text-primary"></i> My Bug Reports</a></li>
-                                <li><a class="dropdown-item py-2" href="bug-report.php" id="dropdownReportBug" data-testid="dropdown-report-bug"><i class="bi bi-bug me-2 text-warning"></i> Report a Bug</a></li>
+                                <li><a class="dropdown-item py-2" href="my-bug-reports" id="dropdownMyBugs" data-testid="dropdown-my-bugs"><i class="bi bi-journal-text me-2 text-primary"></i> My Bug Reports</a></li>
+                                <li><a class="dropdown-item py-2" href="bug-report" id="dropdownReportBug" data-testid="dropdown-report-bug"><i class="bi bi-bug me-2 text-warning"></i> Report a Bug</a></li>
                                 <?php if ($_SESSION['user_role'] === 'admin'): ?>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item py-2 fw-bold text-primary" href="admin/index.php" id="dropdownAdminPanel" data-testid="dropdown-admin-panel"><i class="bi bi-shield-lock-fill me-2"></i> Admin Panel</a></li>
+                                    <li><a class="dropdown-item py-2 fw-bold text-primary" href="admin/index" id="dropdownAdminPanel" data-testid="dropdown-admin-panel"><i class="bi bi-shield-lock-fill me-2"></i> Admin Panel</a></li>
                                 <?php endif; ?>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item py-2 text-danger" href="logout.php" id="dropdownLogout" data-testid="dropdown-logout"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+                                <li><a class="dropdown-item py-2 text-danger" href="logout" id="dropdownLogout" data-testid="dropdown-logout"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
                             </ul>
                         </div>
                     <?php else: ?>
-                        <a class="btn btn-outline-primary-custom d-flex align-items-center gap-2" href="login.php" id="navLogin" data-testid="nav-login-btn">
+                        <a class="btn btn-outline-primary-custom d-flex align-items-center gap-2" href="login" id="navLogin" data-testid="nav-login-btn">
                             <i class="bi bi-box-arrow-in-right"></i> Login
                         </a>
-                        <a class="btn btn-primary-custom" href="register.php" id="navRegister" data-testid="nav-register-btn">
+                        <a class="btn btn-primary-custom" href="register" id="navRegister" data-testid="nav-register-btn">
                             Register
                         </a>
                     <?php endif; ?>

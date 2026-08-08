@@ -3,7 +3,7 @@ require_once 'includes/header.php';
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) {
-    header("Location: medicines.php");
+    header("Location: medicines");
     exit;
 }
 
@@ -14,7 +14,7 @@ try {
 
     if (!$med) {
         // Redirect to 404
-        header("Location: 404.php");
+        header("Location: 404");
         exit;
     }
     
@@ -27,7 +27,7 @@ try {
 <div class="container my-4">
     <!-- Back Navigation -->
     <div class="mb-3">
-        <a href="medicines.php" class="text-success text-decoration-none fw-semibold" id="backToMeds" data-testid="back-to-meds-link">
+        <a href="medicines" class="text-success text-decoration-none fw-semibold" id="backToMeds" data-testid="back-to-meds-link">
             <i class="bi bi-arrow-left"></i> Back to Pharmacy
         </a>
     </div>

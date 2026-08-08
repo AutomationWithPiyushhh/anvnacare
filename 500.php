@@ -12,7 +12,7 @@ require_once 'includes/header.php';
                 <p class="text-muted mb-4">We encountered an internal database query mismatch or Apache server configuration issue. Please refresh or try again later.</p>
                 <div class="d-grid gap-2">
                     <button class="btn btn-outline-success py-2" onclick="window.location.reload()" id="refreshBtn" data-testid="refresh-btn">Refresh Page</button>
-                    <a href="index.php" class="btn btn-primary-custom py-2" id="backHomeBtn" data-testid="back-home-btn">Return to Home Portal</a>
+                    <a href="index" class="btn btn-primary-custom py-2" id="backHomeBtn" data-testid="back-home-btn">Return to Home Portal</a>
                 </div>
             </div>
         </div>

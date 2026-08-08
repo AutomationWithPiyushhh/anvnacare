@@ -23,8 +23,8 @@ require_once __DIR__ . '/includes/header.php';
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.php" class="text-success text-decoration-none"><i class="bi bi-house-door me-1"></i> Home</a></li>
-            <li class="breadcrumb-item"><a href="contact.php" class="text-success text-decoration-none">Support</a></li>
+            <li class="breadcrumb-item"><a href="index" class="text-success text-decoration-none"><i class="bi bi-house-door me-1"></i> Home</a></li>
+            <li class="breadcrumb-item"><a href="contact" class="text-success text-decoration-none">Support</a></li>
             <li class="breadcrumb-item active" aria-current="page">Report a Bug</li>
         </ol>
     </nav>
@@ -59,7 +59,7 @@ require_once __DIR__ . '/includes/header.php';
         <p class="text-muted small mb-4"><i class="bi bi-envelope-check me-1 text-success"></i> A confirmation receipt has been generated. You can track this ticket's status anytime under your user dashboard.</p>
         
         <div class="d-flex justify-content-center gap-3 flex-wrap">
-            <a href="my-bug-reports.php" class="btn btn-primary-custom d-flex align-items-center gap-2" id="viewMyReportsBtn" data-testid="view-my-reports-btn">
+            <a href="my-bug-reports" class="btn btn-primary-custom d-flex align-items-center gap-2" id="viewMyReportsBtn" data-testid="view-my-reports-btn">
                 <i class="bi bi-journal-text"></i> View My Bug Reports
             </a>
             <button type="button" class="btn btn-outline-primary-custom d-flex align-items-center gap-2" onclick="location.reload()" id="submitAnotherReportBtn" data-testid="submit-another-report-btn">
@@ -201,7 +201,7 @@ require_once __DIR__ . '/includes/header.php';
 
             <!-- Submit Buttons -->
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pt-3 border-top">
-                <a href="index.php" class="btn btn-outline-secondary px-4" id="cancelReportBtn" data-testid="cancel-report-btn">
+                <a href="index" class="btn btn-outline-secondary px-4" id="cancelReportBtn" data-testid="cancel-report-btn">
                     Cancel
                 </a>
                 <button type="submit" class="btn btn-primary-custom px-5 py-2 fw-bold d-flex align-items-center gap-2" id="bugSubmitBtn" data-testid="bug-submit-btn">

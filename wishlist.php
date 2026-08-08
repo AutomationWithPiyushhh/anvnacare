@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login");
     exit;
 }
 
@@ -46,8 +46,8 @@ try {
                 <h4 class="fw-bold text-dark">Your Wishlist is Empty</h4>
                 <p class="text-muted">Explore our pharmacy catalog or health store to save products.</p>
                 <div class="d-flex justify-content-center gap-2 mt-3">
-                    <a href="medicines.php" class="btn btn-primary-custom" id="wishlistShopMeds" data-testid="wishlist-shop-meds">Buy Medicines</a>
-                    <a href="health-store.php" class="btn btn-secondary-custom" id="wishlistShopStore" data-testid="wishlist-shop-store">Shop Health Store</a>
+                    <a href="medicines" class="btn btn-primary-custom" id="wishlistShopMeds" data-testid="wishlist-shop-meds">Buy Medicines</a>
+                    <a href="health-store" class="btn btn-secondary-custom" id="wishlistShopStore" data-testid="wishlist-shop-store">Shop Health Store</a>
                 </div>
             </div>
         <?php else: ?>
@@ -110,11 +110,13 @@ try {
 <script>
 // Remove Item from Wishlist via AJAX
 function removeWishlistItem(itemId, itemType, wishlistId) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     showLoader();
     fetch('api/wishlist.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
         },
         body: JSON.stringify({
             action: 'remove',
@@ -151,12 +153,14 @@ function removeWishlistItem(itemId, itemType, wishlistId) {
 
 // Move to Cart: Add to Cart and remove from Wishlist
 function moveToCart(itemId, itemType, wishlistId) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     // Add to cart
     showLoader();
     fetch('api/cart.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
         },
         body: JSON.stringify({
             action: 'add',
@@ -177,6 +181,7 @@ function moveToCart(itemId, itemType, wishlistId) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
                 },
                 body: JSON.stringify({
                     action: 'remove',

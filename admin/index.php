@@ -5,11 +5,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Security: Restrict access to Admins only
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-    header("Location: ../login.php");
+    header("Location: ../login");
     exit;
 }
 
-require_once '../config/database.php';
+require_once __DIR__ . '/../config/database.php';
 
 try {
     // 1. Gather Metrics
@@ -83,7 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     try {
         $stmt = $pdo->prepare("UPDATE orders SET order_status = ? WHERE id = ?");
         $stmt->execute([$newStatus, $orderId]);
-        header("Location: index.php?status_updated=1");
+        header("Location: index?status_updated=1");
         exit;
     } catch (PDOException $e) {
         die("Error updating status: " . $e->getMessage());
@@ -175,15 +175,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <a class="nav-link-admin" id="v-pills-orders-tab" data-bs-toggle="pill" href="#v-pills-orders" role="tab" aria-controls="v-pills-orders" aria-selected="false" data-testid="tab-orders">
                     <i class="bi bi-box-seam"></i> Patient Orders
                 </a>
-                <a class="nav-link-admin" href="bug-reports.php" id="adminNavBugsLink" data-testid="tab-bugs">
+                <a class="nav-link-admin" href="bug-reports" id="adminNavBugsLink" data-testid="tab-bugs">
                     <i class="bi bi-bug-fill text-warning"></i> Bug Reports <span class="badge bg-warning text-dark ms-1" data-testid="open-bugs-badge"><?= $openBugCount ?></span>
                 </a>
             </div>
 
             <hr class="text-secondary mt-5">
             <div class="px-2">
-                <a href="../index.php" class="btn btn-outline-light btn-sm w-100 mb-2" id="backToHomeBtn" data-testid="admin-home-btn">Exit Portal</a>
-                <a href="../logout.php" class="btn btn-danger btn-sm w-100" id="logoutBtn" data-testid="admin-logout-btn">Log Out</a>
+                <a href="../index" class="btn btn-outline-light btn-sm w-100 mb-2" id="backToHomeBtn" data-testid="admin-home-btn">Exit Portal</a>
+                <a href="../logout" class="btn btn-danger btn-sm w-100" id="logoutBtn" data-testid="admin-logout-btn">Log Out</a>
             </div>
         </nav>
 
@@ -245,7 +245,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                             </div>
                         </div>
                         <div class="col-md-4 col-lg-3">
-                            <a href="bug-reports.php" class="text-decoration-none">
+                            <a href="bug-reports" class="text-decoration-none">
                                 <div class="card admin-card p-3 bg-white d-flex flex-row align-items-center justify-content-between border-start border-warning border-4">
                                     <div>
                                         <span class="text-muted small fw-bold">BUG REPORTS</span>
@@ -473,7 +473,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                                 <span class="badge <?= $badgeClass ?>" data-testid="order-status-<?= $order['id'] ?>"><?= $order['order_status'] ?></span>
                                             </td>
                                             <td class="text-end">
-                                                <form method="POST" action="index.php" class="d-inline-flex gap-2 align-items-center">
+                                                <form method="POST" action="index" class="d-inline-flex gap-2 align-items-center">
                                                     <input type="hidden" name="action" value="update_order_status">
                                                     <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
                                                     <select class="form-select form-select-sm" name="status" data-testid="update-status-dropdown-<?= $order['id'] ?>" style="width: 130px;">

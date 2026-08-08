@@ -17,7 +17,7 @@ require_once 'includes/header.php';
                         <h5 class="fw-bold text-success mb-1"><i class="bi bi-database-fill-gear me-2"></i> Database Seed & Restore Tool</h5>
                         <p class="text-muted small mb-0">Re-populate or reset all 20 medicines, 20 health products, 15 doctors, 20 lab tests, users, and dummy orders into MySQL.</p>
                     </div>
-                    <form method="POST" action="qa-playground.php">
+                    <form method="POST" action="qa-playground">
                         <input type="hidden" name="action" value="reset_database">
                         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrf_token()) ?>">
                         <button type="submit" class="btn btn-success px-4 py-2 fw-bold" id="resetDbBtn" data-testid="reset-db-btn" onclick="return confirm('Are you sure you want to reset and re-seed all tables (Medicines, Doctors, Lab Tests, Products)?');">
@@ -145,7 +145,7 @@ require_once 'includes/header.php';
                         <i class="bi bi-box-arrow-up-right me-1"></i> Spawn Popup Window
                     </button>
                     
-                    <a href="about.php" target="_blank" class="btn btn-outline-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1" id="openNewTabLink" data-testid="open-new-tab-link">
+                    <a href="about" target="_blank" class="btn btn-outline-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1" id="openNewTabLink" data-testid="open-new-tab-link">
                         <i class="bi bi-plus-square me-1"></i> Open About Page in New Tab
                     </a>
                 </div>
@@ -171,7 +171,7 @@ require_once 'includes/header.php';
                 <p class="text-muted small">Switch context into the IFrame below to interact with the input form and buttons nested inside.</p>
                 
                 <div class="border rounded overflow-hidden" style="height: 180px;">
-                    <iframe src="iframe-content.php" id="sandboxIframe" data-testid="sandbox-iframe" style="width: 100%; height: 100%; border: none;"></iframe>
+                    <iframe src="iframe-content" id="sandboxIframe" data-testid="sandbox-iframe" style="width: 100%; height: 100%; border: none;"></iframe>
                 </div>
             </div>
         </div>
@@ -247,7 +247,7 @@ function drop(ev) {
 
 // 4. Spawn Window
 function spawnNewWindow() {
-    window.open('faq.php', 'ANVNAPopup', 'width=600,height=500,left=100,top=100,resizable=yes,scrollbars=yes');
+    window.open('faq', 'ANVNAPopup', 'width=600,height=500,left=100,top=100,resizable=yes,scrollbars=yes');
 }
 
 // Write Cookie / Storage

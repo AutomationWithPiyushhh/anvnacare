@@ -319,7 +319,7 @@ if (session_status() === PHP_SESSION_NONE) {
 <!-- Header Navbar -->
 <header class="doc-header d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center gap-3">
-        <a href="index.php" class="d-flex align-items-center gap-2 text-decoration-none">
+        <a href="index" class="d-flex align-items-center gap-2 text-decoration-none">
             <img src="assets/images/logo.svg" alt="ANVNA Care" height="32">
             <span class="brand-logo-text">ANVNA Care</span>
         </a>
@@ -333,10 +333,10 @@ if (session_status() === PHP_SESSION_NONE) {
     </div>
 
     <div class="d-flex align-items-center gap-2">
-        <a href="qa-playground.php" class="btn btn-sm btn-outline-success fw-semibold" target="_blank">
+        <a href="qa-playground" class="btn btn-sm btn-outline-success fw-semibold" target="_blank">
             <i class="bi bi-controller me-1"></i> QA Playground
         </a>
-        <a href="admin/bug-reports.php" class="btn btn-sm btn-success fw-semibold">
+        <a href="admin/bug-reports" class="btn btn-sm btn-success fw-semibold">
             <i class="bi bi-bug me-1"></i> Admin Portal
         </a>
     </div>
@@ -572,7 +572,7 @@ if (session_status() === PHP_SESSION_NONE) {
     <section id="admin-bugs">
         <h2 class="doc-heading">7. Admin Bug Reports & Support Center</h2>
         <p>
-            The administrative support module (<a href="admin/bug-reports.php">admin/bug-reports.php</a>) features modern SaaS aesthetics inspired by Stripe and Linear:
+            The administrative support module (<a href="admin/bug-reports">admin/bug-reports</a>) features modern SaaS aesthetics inspired by Stripe and Linear:
         </p>
         <ul>
             <li><strong>Equal-Height Metric Cards:</strong> Real-time counts for Open, Critical, In-Progress, and Resolved support tickets.</li>

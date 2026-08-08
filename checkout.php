@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php?redirect=checkout.php");
+    header("Location: login?redirect=checkout");
     exit;
 }
 
@@ -37,7 +37,7 @@ try {
     $cartItems = $cartStmt->fetchAll();
 
     if (empty($cartItems)) {
-        header("Location: cart.php");
+        header("Location: cart");
         exit;
     }
 
@@ -256,7 +256,7 @@ try {
                         </div>
                     </div>
 
-                    <a href="orders.php" class="btn btn-primary-custom px-5" id="successOrdersBtn" data-testid="success-orders-btn">Go to My Orders</a>
+                    <a href="orders" class="btn btn-primary-custom px-5" id="successOrdersBtn" data-testid="success-orders-btn">Go to My Orders</a>
                 </div>
 
             </div>
@@ -527,10 +527,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Simulate a payment loader delay (1.2 seconds)
         setTimeout(() => {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             fetch('api/order.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
                 },
                 body: JSON.stringify({
                     address_id: selectedAddressId,
@@ -599,11 +601,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const isDefault = document.getElementById('modalAddressDefault').checked;
 
         // Perform AJAX save
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         showLoader();
         fetch('api/address.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify({
                 name: name,

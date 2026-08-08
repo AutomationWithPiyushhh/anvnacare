@@ -5,9 +5,9 @@ if (session_status() === PHP_SESSION_NONE) {
 // If user is already logged in, redirect to dashboard
 if (isset($_SESSION['user_id'])) {
     if ($_SESSION['user_role'] === 'admin') {
-        header("Location: admin/index.php");
+        header("Location: admin/index");
     } else {
-        header("Location: dashboard.php");
+        header("Location: dashboard");
     }
     exit;
 }
@@ -62,7 +62,7 @@ require_once 'includes/header.php';
                         <div class="mb-3">
                             <div class="d-flex justify-content-between">
                                 <label for="passwordInput" class="form-label fw-semibold" id="passwordLabel" data-testid="password-label">Password</label>
-                                <a href="forgot-password.php" class="text-success text-decoration-none small" id="forgotPasswordLink" data-testid="forgot-password-link">Forgot Password?</a>
+                                <a href="forgot-password" class="text-success text-decoration-none small" id="forgotPasswordLink" data-testid="forgot-password-link">Forgot Password?</a>
                             </div>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-success"></i></span>
@@ -92,7 +92,7 @@ require_once 'includes/header.php';
                 </div>
 
                 <div class="text-center mt-4">
-                    <p class="text-muted small mb-0">Don't have an account? <a href="register.php" class="text-success fw-bold text-decoration-none" id="registerLink" data-testid="register-link">Register Here</a></p>
+                    <p class="text-muted small mb-0">Don't have an account? <a href="register" class="text-success fw-bold text-decoration-none" id="registerLink" data-testid="register-link">Register Here</a></p>
                 </div>
             </div>
         </div>
@@ -137,9 +137,8 @@ document.addEventListener('DOMContentLoaded', function () {
             currentRole = 'user';
             roleBadge.innerText = 'Role: Patient';
             roleBadge.className = 'badge bg-light text-success-emphasis border';
-            // Auto fill helper for user automation testing
-            emailInput.value = 'amit.kumar@anvnacare.com';
-            passwordInput.value = 'password123';
+            emailInput.value = '';
+            passwordInput.value = '';
         });
     }
 
@@ -148,9 +147,8 @@ document.addEventListener('DOMContentLoaded', function () {
             currentRole = 'admin';
             roleBadge.innerText = 'Role: Admin';
             roleBadge.className = 'badge bg-warning-subtle text-warning-emphasis border';
-            // Auto fill helper for admin automation testing
-            emailInput.value = 'piyush@anvnacare.com';
-            passwordInput.value = 'admin@9986';
+            emailInput.value = '';
+            passwordInput.value = '';
         });
     }
 
@@ -185,10 +183,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Add simulated wait of 1 second for automation synchronization practice
         setTimeout(() => {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             fetch('api/login.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
                 },
                 body: JSON.stringify({
                     email: emailInput.value.trim(),
@@ -196,22 +196,27 @@ document.addEventListener('DOMContentLoaded', function () {
                     remember: document.getElementById('rememberMeCheckbox').checked
                 })
             })
-            .then(response => {
-                return response.json().then(data => {
-                    if (!response.ok) {
-                        throw new Error(data.message || 'Login failed.');
-                    }
-                    return data;
-                });
+            .then(async response => {
+                const contentType = response.headers.get('content-type') || '';
+                let data = {};
+                if (contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    throw new Error('Server returned an invalid response (' + response.status + '). Please try again.');
+                }
+                if (!response.ok) {
+                    throw new Error(data.message || 'Login failed.');
+                }
+                return data;
             })
             .then(data => {
                 if (data.success) {
                     showToast('Welcome to ANVNA Care!', 'success');
                     setTimeout(() => {
                         if (data.user.role === 'admin') {
-                            window.location.href = 'admin/index.php';
+                            window.location.href = 'admin/index';
                         } else {
-                            window.location.href = 'dashboard.php';
+                            window.location.href = 'dashboard';
                         }
                     }, 800);
                 }

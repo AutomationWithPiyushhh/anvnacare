@@ -12,7 +12,7 @@
                     <small class="text-white-50">Help us improve ANVNA Care by reporting problems directly to our technical support team.</small>
                 </div>
             </div>
-            <a href="bug-report.php" class="btn btn-sm btn-outline-warning text-nowrap d-flex align-items-center gap-2 fw-medium px-3 py-2" id="footerIssueReportBtn" data-testid="footer-issue-report-btn">
+            <a href="bug-report" class="btn btn-sm btn-outline-warning text-nowrap d-flex align-items-center gap-2 fw-medium px-3 py-2" id="footerIssueReportBtn" data-testid="footer-issue-report-btn">
                 <i class="bi bi-bug-fill"></i> Report a Bug
             </a>
         </div>
@@ -29,26 +29,26 @@
             <!-- Services -->
             <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mt-3">
                 <h5 class="text-uppercase mb-4 font-weight-bold text-success">Services</h5>
-                <p><a href="medicines.php" class="text-white-50 text-decoration-none hover-accent" id="footerPharmacy" data-testid="footer-pharmacy">Online Pharmacy</a></p>
-                <p><a href="doctors.php" class="text-white-50 text-decoration-none hover-accent" id="footerDoctors" data-testid="footer-doctors">Doctor Consultations</a></p>
-                <p><a href="lab-tests.php" class="text-white-50 text-decoration-none hover-accent" id="footerDiagnostics" data-testid="footer-diagnostics">Lab Diagnostics</a></p>
-                <p><a href="health-store.php" class="text-white-50 text-decoration-none hover-accent" id="footerStore" data-testid="footer-store">Health Store</a></p>
+                <p><a href="medicines" class="text-white-50 text-decoration-none hover-accent" id="footerPharmacy" data-testid="footer-pharmacy">Online Pharmacy</a></p>
+                <p><a href="doctors" class="text-white-50 text-decoration-none hover-accent" id="footerDoctors" data-testid="footer-doctors">Doctor Consultations</a></p>
+                <p><a href="lab-tests" class="text-white-50 text-decoration-none hover-accent" id="footerDiagnostics" data-testid="footer-diagnostics">Lab Diagnostics</a></p>
+                <p><a href="health-store" class="text-white-50 text-decoration-none hover-accent" id="footerStore" data-testid="footer-store">Health Store</a></p>
             </div>
 
             <!-- Useful Links -->
             <div class="col-md-3 col-lg-2 col-xl-2 mx-auto mt-3">
                 <h5 class="text-uppercase mb-4 font-weight-bold text-success">Support & Info</h5>
-                <p><a href="about.php" class="text-white-50 text-decoration-none hover-accent" id="footerAbout" data-testid="footer-about">About Us</a></p>
-                <p><a href="contact.php" class="text-white-50 text-decoration-none hover-accent" id="footerContact" data-testid="footer-contact">Contact Support</a></p>
-                <p><a href="bug-report.php" class="text-white-50 text-decoration-none hover-accent text-warning" id="footerReportBug" data-testid="footer-report-bug"><i class="bi bi-bug me-1"></i> Report a Bug</a></p>
-                <p><a href="faq.php" class="text-white-50 text-decoration-none hover-accent" id="footerFaq" data-testid="footer-faq">FAQs</a></p>
+                <p><a href="about" class="text-white-50 text-decoration-none hover-accent" id="footerAbout" data-testid="footer-about">About Us</a></p>
+                <p><a href="contact" class="text-white-50 text-decoration-none hover-accent" id="footerContact" data-testid="footer-contact">Contact Support</a></p>
+                <p><a href="bug-report" class="text-white-50 text-decoration-none hover-accent text-warning" id="footerReportBug" data-testid="footer-report-bug"><i class="bi bi-bug me-1"></i> Report a Bug</a></p>
+                <p><a href="faq" class="text-white-50 text-decoration-none hover-accent" id="footerFaq" data-testid="footer-faq">FAQs</a></p>
             </div>
 
             <!-- Legal and Policies -->
             <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mt-3">
                 <h5 class="text-uppercase mb-4 font-weight-bold text-success">Legal</h5>
-                <p><a href="privacy.php" class="text-white-50 text-decoration-none hover-accent" id="footerPrivacy" data-testid="footer-privacy">Privacy Policy</a></p>
-                <p><a href="terms.php" class="text-white-50 text-decoration-none hover-accent" id="footerTerms" data-testid="footer-terms">Terms & Conditions</a></p>
+                <p><a href="privacy" class="text-white-50 text-decoration-none hover-accent" id="footerPrivacy" data-testid="footer-privacy">Privacy Policy</a></p>
+                <p><a href="terms" class="text-white-50 text-decoration-none hover-accent" id="footerTerms" data-testid="footer-terms">Terms & Conditions</a></p>
                 <p class="text-white-50"><i class="bi bi-geo-alt-fill me-2 text-success"></i> Noida, Uttar Pradesh, 201301</p>
                 <p class="text-white-50"><i class="bi bi-envelope-fill me-2 text-success"></i> automation.with.piyush@gmail.com</p>
             </div>
@@ -82,7 +82,7 @@
 </footer>
 
 <!-- Floating Glassmorphic Bug Report Button (Bottom Left) -->
-<a href="bug-report.php" class="btn btn-warning shadow-lg d-flex align-items-center gap-2 rounded-pill px-3 py-2 text-dark fw-bold position-fixed" style="bottom: 20px; left: 20px; z-index: 999; backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.6);" id="floatingBugReportBtn" data-testid="floating-bug-report-btn">
+<a href="bug-report" class="btn btn-warning shadow-lg d-flex align-items-center gap-2 rounded-pill px-3 py-2 text-dark fw-bold position-fixed" style="bottom: 20px; left: 20px; z-index: 999; backdrop-filter: blur(10px); border: 2px solid rgba(255, 255, 255, 0.6);" id="floatingBugReportBtn" data-testid="floating-bug-report-btn">
     <i class="bi bi-bug-fill fs-5"></i>
     <span class="d-none d-sm-inline">Report a Bug</span>
 </a>

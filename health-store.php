@@ -66,7 +66,7 @@ try {
     <div class="row mb-4 align-items-center g-3">
         <!-- Search bar -->
         <div class="col-md-6">
-            <form method="GET" action="health-store.php" id="productSearchForm" data-testid="product-search-form">
+            <form method="GET" action="health-store" id="productSearchForm" data-testid="product-search-form">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Search products..." name="search" id="prodSearchInput" data-testid="prod-search-input" value="<?= htmlspecialchars($searchQuery) ?>">
                     <button class="btn btn-success" type="submit" id="prodSearchSubmit" data-testid="prod-search-submit">Search</button>
@@ -206,7 +206,7 @@ function applyFilters() {
         category = cb.value;
     });
 
-    let url = `health-store.php?sort=${sortBy}&search=${encodeURIComponent(search)}`;
+    let url = `health-store?sort=${sortBy}&search=${encodeURIComponent(search)}`;
     if (category) url += `&category=${encodeURIComponent(category)}`;
 
     // Simulate skeleton loader on filter changes!
@@ -226,7 +226,7 @@ function applyFilters() {
 }
 
 function clearFilters() {
-    window.location.href = 'health-store.php';
+    window.location.href = 'health-store';
 }
 </script>
 

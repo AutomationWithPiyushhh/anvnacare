@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login");
     exit;
 }
 
@@ -67,7 +67,7 @@ try {
                 <div class="text-center py-5 glass-card border-0">
                     <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
                     <p class="text-muted mt-2">You have no upcoming consultations scheduled.</p>
-                    <a href="doctors.php" class="btn btn-primary-custom btn-sm mt-2" id="bookNowBtn" data-testid="book-now-btn">Book Consultation Now</a>
+                    <a href="doctors" class="btn btn-primary-custom btn-sm mt-2" id="bookNowBtn" data-testid="book-now-btn">Book Consultation Now</a>
                 </div>
             <?php else: ?>
                 <div class="row g-4">
@@ -155,12 +155,14 @@ try {
 // Cancel Appointment Function (triggers Confirmation Alert)
 function cancelAppointment(appId) {
     if (confirm("Are you sure you want to cancel this doctor consultation appointment?")) {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         showLoader();
         
         fetch('api/appointments.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify({
                 action: 'cancel',

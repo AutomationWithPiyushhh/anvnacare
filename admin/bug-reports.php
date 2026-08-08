@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Security Check: Restrict to Admins only
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-    header("Location: ../login.php");
+    header("Location: ../login");
     exit;
 }
 
@@ -451,13 +451,13 @@ try {
                 </div>
 
                 <nav class="nav flex-column mt-3">
-                    <a href="index.php" class="nav-link" id="adminNavDashboard" data-testid="admin-nav-dashboard">
+                    <a href="index" class="nav-link" id="adminNavDashboard" data-testid="admin-nav-dashboard">
                         <i class="bi bi-grid-1x2-fill"></i> Dashboard
                     </a>
-                    <a href="bug-reports.php" class="nav-link active" id="adminNavBugReports" data-testid="admin-nav-bug-reports">
+                    <a href="bug-reports" class="nav-link active" id="adminNavBugReports" data-testid="admin-nav-bug-reports">
                         <i class="bi bi-bug-fill"></i> Bug Reports
                     </a>
-                    <a href="../index.php" class="nav-link" id="adminNavMainSite" data-testid="admin-nav-mainsite" target="_blank">
+                    <a href="../index" class="nav-link" id="adminNavMainSite" data-testid="admin-nav-mainsite" target="_blank">
                         <i class="bi bi-box-arrow-up-right"></i> View Main Site
                     </a>
                 </nav>
@@ -473,7 +473,7 @@ try {
                         <small class="text-secondary" style="font-size: 0.75rem;">Administrator</small>
                     </div>
                 </div>
-                <a href="../logout.php" class="btn btn-sm btn-outline-danger w-100 fw-semibold" id="adminLogoutBtn" data-testid="admin-logout-btn" style="border-radius: 8px;">
+                <a href="../logout" class="btn btn-sm btn-outline-danger w-100 fw-semibold" id="adminLogoutBtn" data-testid="admin-logout-btn" style="border-radius: 8px;">
                     <i class="bi bi-box-arrow-right me-1"></i> Logout
                 </a>
             </div>
@@ -489,7 +489,7 @@ try {
                     <p class="text-muted small mb-0">Manage user-reported issues, track resolution statuses, inspect telemetry, and organize tickets.</p>
                 </div>
                 <div class="d-flex align-items-center gap-2">
-                    <a href="index.php" class="btn btn-outline-secondary btn-sm fw-semibold px-3 py-2" id="backToAdminBtn" data-testid="back-to-admin-btn" style="border-radius: 8px;">
+                    <a href="index" class="btn btn-outline-secondary btn-sm fw-semibold px-3 py-2" id="backToAdminBtn" data-testid="back-to-admin-btn" style="border-radius: 8px;">
                         <i class="bi bi-arrow-left me-1"></i> Back to Main Admin
                     </a>
                 </div>
@@ -555,7 +555,7 @@ try {
 
             <!-- Filter & Search Toolbar -->
             <div class="filter-card mb-4">
-                <form method="GET" action="bug-reports.php" class="row g-3 align-items-center" id="adminBugFilterForm" data-testid="admin-bug-filter-form">
+                <form method="GET" action="bug-reports" class="row g-3 align-items-center" id="adminBugFilterForm" data-testid="admin-bug-filter-form">
                     <div class="col-md-4">
                         <div class="input-group">
                             <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
@@ -595,7 +595,7 @@ try {
                         <button type="submit" class="btn btn-success btn-filter w-100" id="applyFilterBtn" data-testid="apply-filter-btn">
                             Filter
                         </button>
-                        <a href="bug-reports.php" class="btn btn-outline-secondary btn-reset" id="resetFilterBtn" data-testid="reset-filter-btn" title="Reset Filters">
+                        <a href="bug-reports" class="btn btn-outline-secondary btn-reset" id="resetFilterBtn" data-testid="reset-filter-btn" title="Reset Filters">
                             <i class="bi bi-arrow-counterclockwise"></i>
                         </a>
                     </div>
@@ -630,7 +630,7 @@ try {
                                 <?php foreach ($bugs as $b): ?>
                                     <tr data-testid="admin-bug-row-<?= $b['id'] ?>">
                                         <td>
-                                            <a href="bug-details.php?id=<?= $b['id'] ?>" class="ticket-code text-decoration-none" data-testid="admin-ticket-id-<?= $b['id'] ?>">
+                                            <a href="bug-details?id=<?= $b['id'] ?>" class="ticket-code text-decoration-none" data-testid="admin-ticket-id-<?= $b['id'] ?>">
                                                 <?= htmlspecialchars($b['ticket_id']) ?>
                                             </a>
                                         </td>
@@ -672,7 +672,7 @@ try {
                                         </td>
                                         <td class="text-end">
                                             <div class="btn-group gap-1">
-                                                <a href="bug-details.php?id=<?= $b['id'] ?>" class="btn btn-action-view" data-testid="admin-view-bug-<?= $b['id'] ?>">
+                                                <a href="bug-details?id=<?= $b['id'] ?>" class="btn btn-action-view" data-testid="admin-view-bug-<?= $b['id'] ?>">
                                                     <i class="bi bi-eye me-1"></i> View
                                                 </a>
                                                 <?php if ($b['status'] !== 'Archived'): ?>

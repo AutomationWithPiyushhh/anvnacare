@@ -2,24 +2,27 @@
     RewriteEngine On
     RewriteBase /
 
-    # 1. Preserve existing files, directories, and static assets
+    # 1. Serve static files and directories directly
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
 
-    # 2. Redirect legacy .php URLs to clean extensionless URLs (HTTP 301 Permanent Redirect)
-    # Example: /documentation.php -> /docs/introduction or /docs/
-    RewriteCond %{THE_REQUEST} \s/documentation\.php[?\s] [NC]
-    RewriteRule ^documentation\.php$ /docs/introduction [R=301,L]
+    # 2. Redirect /file.php to /file (301 Redirect), but EXCLUDE /api/ endpoints
+    RewriteCond %{REQUEST_URI} !^/api/ [NC]
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([^\ \?]+)\.php[\ \?] [NC]
+    RewriteRule ^([^\ \?]+)\.php$ /$1 [R=301,L]
 
-    # Example: /docs/something.php -> /docs/something
-    RewriteCond %{THE_REQUEST} \s/docs/([a-zA-Z0-9_-]+)\.php[?\s] [NC]
-    RewriteRule ^docs/([a-zA-Z0-9_-]+)\.php$ /docs/%1 [R=301,L]
+    # 3. Map /admin/slug to admin/slug.php
+    RewriteCond %{REQUEST_FILENAME}.php -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/admin/$1.php -f
+    RewriteRule ^admin/([a-zA-Z0-9_-]+)/?$ admin/$1.php [QSA,L]
 
-    # 3. Route /docs or /docs/ or /docs/slug to index.php router
-    RewriteRule ^docs/(.*)$ index.php?route=$1 [QSA,L]
-    RewriteRule ^docs$ index.php?route=introduction [QSA,L]
+    # 4. Map /api/slug to api/slug.php
+    RewriteCond %{DOCUMENT_ROOT}/api/$1.php -f
+    RewriteRule ^api/([a-zA-Z0-9_-]+)/?$ api/$1.php [QSA,L]
 
-    # 4. Route root / to docs/introduction
-    RewriteRule ^$ index.php?route=introduction [QSA,L]
+    # 5. Map clean URL /slug to slug.php
+    RewriteCond %{DOCUMENT_ROOT}/$1.php -f [OR]
+    RewriteCond %{REQUEST_FILENAME}.php -f
+    RewriteRule ^([a-zA-Z0-9_-]+)/?$ $1.php [QSA,L]
 </IfModule>

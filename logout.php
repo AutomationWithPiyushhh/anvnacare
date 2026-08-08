@@ -23,5 +23,5 @@ setcookie('remember_user', '', time() - 3600, "/");
 session_destroy();
 
 // Redirect to Home page
-header("Location: index.php");
+header("Location: index");
 exit;

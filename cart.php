@@ -77,8 +77,8 @@ try {
             <h4 class="fw-bold text-dark">Your Cart is Empty</h4>
             <p class="text-muted">Explore our medical services to add products and prescriptions.</p>
             <div class="d-flex justify-content-center gap-2 mt-3">
-                <a href="medicines.php" class="btn btn-primary-custom" id="cartShopMeds" data-testid="cart-shop-meds">Buy Medicines</a>
-                <a href="doctors.php" class="btn btn-secondary-custom" id="cartConsultDocs" data-testid="cart-consult-docs">Consult Doctor</a>
+                <a href="medicines" class="btn btn-primary-custom" id="cartShopMeds" data-testid="cart-shop-meds">Buy Medicines</a>
+                <a href="doctors" class="btn btn-secondary-custom" id="cartConsultDocs" data-testid="cart-consult-docs">Consult Doctor</a>
             </div>
         </div>
     <?php else: ?>
@@ -167,11 +167,11 @@ try {
 
                     <!-- Checkout Button -->
                     <?php if (isset($_SESSION['user_id'])): ?>
-                        <a href="checkout.php" class="btn btn-primary-custom w-100 py-2 fs-6 d-flex align-items-center justify-content-center gap-2" id="checkoutBtn" data-testid="checkout-btn">
+                        <a href="checkout" class="btn btn-primary-custom w-100 py-2 fs-6 d-flex align-items-center justify-content-center gap-2" id="checkoutBtn" data-testid="checkout-btn">
                             Proceed to Checkout <i class="bi bi-arrow-right"></i>
                         </a>
                     <?php else: ?>
-                        <a href="login.php?redirect=checkout.php" class="btn btn-primary-custom w-100 py-2 fs-6 d-flex align-items-center justify-content-center gap-2" id="checkoutBtn" data-testid="checkout-btn">
+                        <a href="login?redirect=checkout" class="btn btn-primary-custom w-100 py-2 fs-6 d-flex align-items-center justify-content-center gap-2" id="checkoutBtn" data-testid="checkout-btn">
                             Login to Checkout <i class="bi bi-box-arrow-in-right"></i>
                         </a>
                     <?php endif; ?>
@@ -194,11 +194,13 @@ function changeQuantity(itemType, itemId, delta) {
 
     if (newQty <= 0) return; // Cannot go lower than 1
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     showLoader();
     fetch('api/cart.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
         },
         body: JSON.stringify({
             action: 'update',
@@ -225,11 +227,13 @@ function changeQuantity(itemType, itemId, delta) {
 
 // Remove Item AJAX
 function removeCartItem(itemType, itemId) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     showLoader();
     fetch('api/cart.php', {
         method: 'DELETE',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
         },
         body: JSON.stringify({
             action: 'remove',

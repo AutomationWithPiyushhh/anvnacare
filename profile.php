@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (!isset($_SESSION['user_id'])) {
-    header("Location: login.php");
+    header("Location: login");
     exit;
 }
 
@@ -235,11 +235,13 @@ document.getElementById('profileDetailsForm').addEventListener('submit', functio
 
     if (!isValid) return;
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     showLoader();
     fetch('api/profile.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
         },
         body: JSON.stringify({
             action: 'update_profile',
@@ -295,11 +297,13 @@ document.getElementById('profilePasswordForm').addEventListener('submit', functi
 
     if (!isValid) return;
 
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     showLoader();
     fetch('api/profile.php', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
         },
         body: JSON.stringify({
             action: 'change_password',

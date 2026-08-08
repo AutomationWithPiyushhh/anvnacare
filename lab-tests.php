@@ -43,8 +43,8 @@ try {
     <!-- Controls Row -->
     <div class="row mb-4 align-items-center g-3">
         <!-- Search bar -->
-        <div class="col-md-6">
-            <form method="GET" action="lab-tests.php" id="testSearchForm" data-testid="test-search-form">
+        <div class="col-md-5">
+            <form method="GET" action="lab-tests" id="testSearchForm" data-testid="test-search-form">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Search blood tests or health checkups..." name="search" id="testSearchInput" data-testid="test-search-input" value="<?= htmlspecialchars($searchQuery) ?>">
                     <button class="btn btn-success" type="submit" id="testSearchSubmit" data-testid="test-search-submit">Search</button>
@@ -143,7 +143,7 @@ function applyFilters() {
         category = cb.value;
     });
 
-    let url = `lab-tests.php?search=${encodeURIComponent(search)}`;
+    let url = `lab-tests?search=${encodeURIComponent(search)}`;
     if (category) url += `&category=${encodeURIComponent(category)}`;
 
     window.location.href = url;
@@ -151,13 +151,15 @@ function applyFilters() {
 
 // Clear filters
 function clearFilters() {
-    window.location.href = 'lab-tests.php';
+    window.location.href = 'lab-tests';
 }
 
 // Add test to cart
 function bookDiagnosticTest(testId) {
     // Check which collection radio is checked
-    const mode = document.querySelector('input[name="collectionMode"]:checked').value;
+    const modeRadio = document.querySelector('input[name="collectionMode"]:checked');
+    const mode = modeRadio ? modeRadio.value : 'home';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     
     // Add item to cart
     showLoader();
@@ -166,6 +168,7 @@ function bookDiagnosticTest(testId) {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify({
                 action: 'add',

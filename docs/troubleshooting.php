@@ -10,7 +10,7 @@ if (!defined('DOCS_PORTAL')) {
 
 <h2 class="doc-heading">QA Database Reset Tool</h2>
 <p>
-    If automated test runs modify stock counts or place test orders, open the <a href="/qa-playground.php" target="_blank" class="fw-bold text-success">QA Playground</a> and click <strong>Reset & Seed Database Now</strong> to execute <code>database/dummy_data.sql</code>.
+    If automated test runs modify stock counts or place test orders, open the <a href="/qa-playground" target="_blank" class="fw-bold text-success">QA Playground</a> and click <strong>Reset & Seed Database Now</strong> to execute <code>database/dummy_data.sql</code>.
 </p>
 
 <h2 class="doc-heading">Troubleshooting Matrix</h2>

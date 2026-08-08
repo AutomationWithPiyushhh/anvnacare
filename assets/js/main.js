@@ -74,7 +74,7 @@ document.addEventListener('DOMContentLoaded', function () {
             searchBtn.addEventListener('click', function () {
                 const query = searchInput.value.trim();
                 if (query.length > 0) {
-                    window.location.href = `medicines.php?search=${encodeURIComponent(query)}`;
+                    window.location.href = `medicines?search=${encodeURIComponent(query)}`;
                 }
             });
         }
@@ -137,10 +137,12 @@ function addToCart(itemId, itemType, quantity = 1) {
     
     // Simulate a brief API loader delay (1 second) to allow students to automate loading states
     setTimeout(() => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         fetch('api/cart.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify({
                 action: 'add',
@@ -181,10 +183,12 @@ function addToCart(itemId, itemType, quantity = 1) {
 function addToWishlist(itemId, itemType) {
     showLoader();
     setTimeout(() => {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         fetch('api/wishlist.php', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify({
                 action: 'add',

@@ -20,10 +20,10 @@ if (!defined('DOCS_PORTAL')) {
     </div>
 
     <div class="d-flex align-items-center gap-2">
-        <a href="/qa-playground.php" class="btn btn-sm btn-outline-success fw-semibold" target="_blank">
+        <a href="/qa-playground" class="btn btn-sm btn-outline-success fw-semibold" target="_blank">
             <i class="bi bi-controller me-1"></i> QA Playground
         </a>
-        <a href="/admin/bug-reports.php" class="btn btn-sm btn-success fw-semibold">
+        <a href="/admin/bug-reports" class="btn btn-sm btn-success fw-semibold">
             <i class="bi bi-bug me-1"></i> Admin Portal
         </a>
     </div>

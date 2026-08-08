@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Security Check: Restrict to Admins only
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
-    header("Location: ../login.php");
+    header("Location: ../login");
     exit;
 }
 
@@ -14,7 +14,7 @@ require_once __DIR__ . '/../includes/csrf.php';
 
 $bugId = (int)($_GET['id'] ?? 0);
 if ($bugId <= 0) {
-    header("Location: bug-reports.php");
+    header("Location: bug-reports");
     exit;
 }
 
@@ -52,19 +52,19 @@ if (!$bug) {
         <!-- Sidebar Navigation -->
         <div class="col-md-3 col-lg-2 admin-sidebar p-3 d-flex flex-column justify-content-between">
             <div>
-                <a href="index.php" class="d-flex align-items-center gap-2 mb-4 text-white text-decoration-none px-2" id="adminBrandLogo" data-testid="admin-brand-logo">
+                <a href="index" class="d-flex align-items-center gap-2 mb-4 text-white text-decoration-none px-2" id="adminBrandLogo" data-testid="admin-brand-logo">
                     <img src="../assets/images/logo.svg" alt="ANVNA Care" height="36">
                     <span class="fw-bold fs-5 text-success">Admin Center</span>
                 </a>
                 <hr class="border-secondary mb-4">
                 <nav class="nav flex-column">
-                    <a href="index.php" class="nav-link fw-medium" id="adminNavDashboard" data-testid="admin-nav-dashboard">
+                    <a href="index" class="nav-link fw-medium" id="adminNavDashboard" data-testid="admin-nav-dashboard">
                         <i class="bi bi-speedometer2 me-2"></i> Dashboard Overview
                     </a>
-                    <a href="bug-reports.php" class="nav-link active fw-medium" id="adminNavBugReports" data-testid="admin-nav-bug-reports">
+                    <a href="bug-reports" class="nav-link active fw-medium" id="adminNavBugReports" data-testid="admin-nav-bug-reports">
                         <i class="bi bi-bug-fill me-2"></i> Bug Reports & Support
                     </a>
-                    <a href="../index.php" class="nav-link fw-medium" id="adminNavMainSite" data-testid="admin-nav-mainsite" target="_blank">
+                    <a href="../index" class="nav-link fw-medium" id="adminNavMainSite" data-testid="admin-nav-mainsite" target="_blank">
                         <i class="bi bi-box-arrow-up-right me-2"></i> View Main Site
                     </a>
                 </nav>
@@ -77,7 +77,7 @@ if (!$bug) {
                         <small>Administrator</small>
                     </div>
                 </div>
-                <a href="../logout.php" class="btn btn-sm btn-outline-danger w-100" id="adminLogoutBtn" data-testid="admin-logout-btn">
+                <a href="../logout" class="btn btn-sm btn-outline-danger w-100" id="adminLogoutBtn" data-testid="admin-logout-btn">
                     <i class="bi bi-box-arrow-right me-1"></i> Logout
                 </a>
             </div>
@@ -89,7 +89,7 @@ if (!$bug) {
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 pb-3 mb-4 border-bottom">
                 <div>
                     <div class="d-flex align-items-center gap-2 mb-1">
-                        <a href="bug-reports.php" class="btn btn-sm btn-outline-secondary py-0 px-2" id="backToReportsBtn" data-testid="back-to-reports-btn">
+                        <a href="bug-reports" class="btn btn-sm btn-outline-secondary py-0 px-2" id="backToReportsBtn" data-testid="back-to-reports-btn">
                             <i class="bi bi-arrow-left me-1"></i> Back to Reports
                         </a>
                         <span class="badge bg-light text-dark font-monospace border fs-6" data-testid="detail-ticket-id">

@@ -66,7 +66,7 @@ try {
     <div class="row mb-4 align-items-center g-3">
         <!-- Search bar -->
         <div class="col-md-6">
-            <form method="GET" action="doctors.php" id="doctorSearchForm" data-testid="doctor-search-form">
+            <form method="GET" action="doctors" id="doctorSearchForm" data-testid="doctor-search-form">
                 <div class="input-group">
                     <input type="text" class="form-control" placeholder="Search by doctor name or speciality..." name="search" id="docSearchInput" data-testid="doc-search-input" value="<?= htmlspecialchars($searchQuery) ?>">
                     <button class="btn btn-success" type="submit" id="docSearchSubmit" data-testid="doc-search-submit">Search</button>
@@ -149,7 +149,7 @@ try {
                                 </div>
 
                                 <div class="mt-auto">
-                                    <a href="doctor-details.php?id=<?= $doc['id'] ?>" class="btn btn-primary-custom w-100" id="bookBtn-<?= $doc['id'] ?>" data-testid="book-appointment-link">Book Appointment Slot</a>
+                                    <a href="doctor-details?id=<?= $doc['id'] ?>" class="btn btn-primary-custom w-100" id="bookBtn-<?= $doc['id'] ?>" data-testid="book-appointment-link">Book Appointment Slot</a>
                                 </div>
                             </div>
                         </div>
@@ -159,19 +159,13 @@ try {
 
             <!-- Pagination -->
             <?php if ($totalPages > 1): ?>
-                <nav class="mt-5" id="paginationNav" data-testid="pagination-nav">
+                <nav aria-label="Page navigation" class="mt-4" id="paginationNav" data-testid="pagination-nav">
                     <ul class="pagination justify-content-center">
-                        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?page=<?= $page-1 ?>&specialization=<?= $selectedSpec ?>&sort=<?= $selectedSort ?>&search=<?= urlencode($searchQuery) ?>" id="paginationPrev" data-testid="pagination-prev">Previous</a>
-                        </li>
                         <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                            <li class="page-item <?= $page === $i ? 'active' : '' ?>">
-                                <a class="page-link" href="?page=<?= $i ?>&specialization=<?= $selectedSpec ?>&sort=<?= $selectedSort ?>&search=<?= urlencode($searchQuery) ?>" id="paginationPage-<?= $i ?>" data-testid="pagination-page-<?= $i ?>"><?= $i ?></a>
+                            <li class="page-item <?= $i === $page ? 'active' : '' ?>">
+                                <a class="page-link" href="doctors?page=<?= $i ?>&search=<?= urlencode($searchQuery) ?>&specialization=<?= urlencode($selectedSpec) ?>&sort=<?= urlencode($selectedSort) ?>"><?= $i ?></a>
                             </li>
                         <?php endfor; ?>
-                        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
-                            <a class="page-link" href="?page=<?= $page+1 ?>&specialization=<?= $selectedSpec ?>&sort=<?= $selectedSort ?>&search=<?= urlencode($searchQuery) ?>" id="paginationNext" data-testid="pagination-next">Next</a>
-                        </li>
                     </ul>
                 </nav>
             <?php endif; ?>
@@ -190,14 +184,14 @@ function applyFilters() {
         specialization = cb.value;
     });
 
-    let url = `doctors.php?sort=${sortBy}&search=${encodeURIComponent(search)}`;
+    let url = `doctors?sort=${sortBy}&search=${encodeURIComponent(search)}`;
     if (specialization) url += `&specialization=${encodeURIComponent(specialization)}`;
 
     window.location.href = url;
 }
 
 function clearFilters() {
-    window.location.href = 'doctors.php';
+    window.location.href = 'doctors';
 }
 </script>
 

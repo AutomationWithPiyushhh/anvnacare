@@ -3,7 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 if (isset($_SESSION['user_id'])) {
-    header("Location: dashboard.php");
+    header("Location: dashboard");
     exit;
 }
 require_once 'includes/header.php';
@@ -72,7 +72,7 @@ require_once 'includes/header.php';
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="termsCheckbox" name="terms" data-testid="terms-checkbox" required>
                             <label class="form-check-label text-muted small" for="termsCheckbox" id="termsLabel" data-testid="terms-label">
-                                I agree to the <a href="terms.php" class="text-success text-decoration-none fw-bold" target="_blank" data-testid="terms-link">Terms & Conditions</a> and <a href="privacy.php" class="text-success text-decoration-none fw-bold" target="_blank" data-testid="privacy-link">Privacy Policy</a>
+                                I agree to the <a href="terms" class="text-success text-decoration-none fw-bold" target="_blank" data-testid="terms-link">Terms & Conditions</a> and <a href="privacy" class="text-success text-decoration-none fw-bold" target="_blank" data-testid="privacy-link">Privacy Policy</a>
                             </label>
                             <div class="invalid-feedback" id="termsFeedback" data-testid="terms-feedback">You must agree before submitting.</div>
                         </div>
@@ -86,7 +86,7 @@ require_once 'includes/header.php';
                 </form>
 
                 <div class="text-center mt-4">
-                    <p class="text-muted small mb-0">Already have an account? <a href="login.php" class="text-success fw-bold text-decoration-none" id="loginLink" data-testid="login-link">Login Here</a></p>
+                    <p class="text-muted small mb-0">Already have an account? <a href="login" class="text-success fw-bold text-decoration-none" id="loginLink" data-testid="login-link">Login Here</a></p>
                 </div>
             </div>
         </div>
@@ -158,10 +158,12 @@ document.addEventListener('DOMContentLoaded', function () {
         submitText.innerText = 'Creating Profile...';
 
         setTimeout(() => {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
             fetch('api/register.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
                 },
                 body: JSON.stringify({
                     name: nameInput.value.trim(),
@@ -182,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.success) {
                     showToast('Registration successful! Logging in...', 'success');
                     setTimeout(() => {
-                        window.location.href = 'dashboard.php';
+                        window.location.href = 'dashboard';
                     }, 800);
                 }
             })

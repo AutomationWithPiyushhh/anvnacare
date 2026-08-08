@@ -47,5 +47,5 @@ if (!defined('DOCS_PORTAL')) {
 </table>
 
 <div class="doc-alert doc-alert-note">
-    <strong><i class="bi bi-shield-check me-1"></i> Data Reset Guarantee:</strong> Any modifications or cart transactions performed during testing can be completely reset using the <a href="/qa-playground.php">QA Playground tool</a>.
+    <strong><i class="bi bi-shield-check me-1"></i> Data Reset Guarantee:</strong> Any modifications or cart transactions performed during testing can be completely reset using the <a href="/qa-playground">QA Playground tool</a>.
 </div>

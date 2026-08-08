@@ -65,7 +65,7 @@ require_once 'includes/header.php';
                 </div>
 
                 <div class="text-center mt-4">
-                    <a href="login.php" class="text-success small text-decoration-none fw-bold" id="backToLoginLink" data-testid="back-to-login-link"><i class="bi bi-arrow-left"></i> Back to Login</a>
+                    <a href="login" class="text-success small text-decoration-none fw-bold" id="backToLoginLink" data-testid="back-to-login-link"><i class="bi bi-arrow-left"></i> Back to Login</a>
                 </div>
             </div>
         </div>
@@ -88,86 +88,87 @@ document.addEventListener('DOMContentLoaded', function () {
     const otpForm = document.getElementById('otpForm');
     const passwordForm = document.getElementById('passwordResetForm');
 
-    // Form Inputs
+    const resetPasswordForm = document.getElementById('resetPasswordForm');
+
     const emailInput = document.getElementById('emailInput');
     const otpInput = document.getElementById('otpInput');
-    const newPass = document.getElementById('newPasswordInput');
-    const confPass = document.getElementById('confirmPasswordInput');
+    const newPasswordInput = document.getElementById('newPasswordInput');
+    const confirmPasswordInput = document.getElementById('confirmPasswordInput');
 
-    let savedEmail = '';
+    const errorAlert = document.getElementById('errorAlert');
+    const errorMessage = document.getElementById('errorMessage');
 
-    // Step 1: Submit Email
+    function showError(msg) {
+        errorMessage.innerText = msg;
+        errorAlert.classList.remove('d-none');
+    }
+
+    function hideError() {
+        errorAlert.classList.add('d-none');
+    }
+
+    // Step 1: Send OTP
     emailForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (!emailInput.value.includes('@')) {
-            emailInput.classList.add('is-invalid');
+        hideError();
+        const email = emailInput.value.trim();
+        if (!email || !email.includes('@')) {
+            showError('Please enter a valid email address.');
             return;
         }
-        emailInput.classList.remove('is-invalid');
-        savedEmail = emailInput.value.trim();
 
-        showLoader();
+        showToast('Sending OTP to ' + email, 'info');
         setTimeout(() => {
-            hideLoader();
-            // Move to Step 2
-            step1.classList.add('d-none');
-            step2.classList.remove('d-none');
-            ind2.classList.add('active');
-            wizardLine.style.width = '50%';
-            showToast('OTP code sent successfully to ' + savedEmail, 'info');
+            emailSection.classList.add('d-none');
+            otpSection.classList.remove('d-none');
+            showToast('OTP sent successfully! (Mock OTP: 123456)', 'success');
         }, 800);
     });
 
-    // Step 2: Submit OTP
+    // Step 2: Verify OTP
     otpForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (otpInput.value.trim() !== '123456') {
-            otpInput.classList.add('is-invalid');
+        hideError();
+        const otp = otpInput.value.trim();
+        
+        // Mock check for 123456 or 6 digit number
+        if (otp.length !== 6 || !/^\d+$/.test(otp)) {
+            showError('Invalid OTP code. Enter a 6-digit number (e.g. 123456)');
             return;
         }
-        otpInput.classList.remove('is-invalid');
 
-        showLoader();
+        showToast('Verifying OTP...', 'info');
         setTimeout(() => {
-            hideLoader();
-            // Move to Step 3
-            step2.classList.add('d-none');
-            step3.classList.remove('d-none');
-            ind2.classList.add('completed');
-            ind3.classList.add('active');
-            wizardLine.style.width = '100%';
-            showToast('OTP verified successfully.', 'success');
+            otpSection.classList.add('d-none');
+            resetPasswordSection.classList.remove('d-none');
+            showToast('OTP Verified! Create your new password.', 'success');
         }, 800);
     });
 
     // Step 3: Reset Password
-    passwordForm.addEventListener('submit', function (e) {
+    resetPasswordForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        let isValid = true;
+        hideError();
+        const newPass = newPasswordInput.value;
+        const confirmPass = confirmPasswordInput.value;
 
-        if (newPass.value.length < 6) {
-            newPass.classList.add('is-invalid');
-            isValid = false;
-        } else {
-            newPass.classList.remove('is-invalid');
+        if (newPass.length < 6) {
+            showError('Password must be at least 6 characters.');
+            return;
         }
 
-        if (newPass.value !== confPass.value || confPass.value === '') {
-            confPass.classList.add('is-invalid');
-            isValid = false;
-        } else {
-            confPass.classList.remove('is-invalid');
+        if (newPass !== confirmPass) {
+            showError('Passwords do not match.');
+            return;
         }
 
-        if (!isValid) return;
-
-        showLoader();
+        showToast('Updating password...', 'info');
         setTimeout(() => {
             // We simulate hitting a DB update password API endpoint
             hideLoader();
             showToast('Password reset successfully. Please login with your new credentials.', 'success');
             setTimeout(() => {
-                window.location.href = 'login.php';
+                window.location.href = 'login';
             }, 1500);
         }, 1000);
     });
