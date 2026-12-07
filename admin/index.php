@@ -66,16 +66,51 @@ try {
         return $html;
     }
 
-    // 2. Fetch Users (Paginated)
+    // 2. Fetch Users (Paginated + Search)
+    $searchUsers = trim($_GET['search_users'] ?? '');
     $pageUsers = max(1, isset($_GET['page_users']) ? (int)$_GET['page_users'] : 1);
-    $totalUsers = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'user'")->fetchColumn();
+    if ($searchUsers !== '') {
+        $like = '%' . $searchUsers . '%';
+        $cntStmt = $pdo->prepare("SELECT COUNT(*) FROM users WHERE role = 'user' AND (name LIKE ? OR email LIKE ? OR phone LIKE ?)");
+        $cntStmt->execute([$like, $like, $like]);
+        $totalUsers = (int)$cntStmt->fetchColumn();
+    } else {
+        $totalUsers = (int)$pdo->query("SELECT COUNT(*) FROM users WHERE role = 'user'")->fetchColumn();
+    }
     $totalPagesUsers = max(1, (int)ceil($totalUsers / 10));
     if ($pageUsers > $totalPagesUsers) $pageUsers = $totalPagesUsers;
     $offsetUsers = ($pageUsers - 1) * 10;
-    $users = $pdo->query("SELECT id, name, email, phone, created_at FROM users WHERE role = 'user' ORDER BY id DESC LIMIT 10 OFFSET $offsetUsers")->fetchAll();
+    if ($searchUsers !== '') {
+        $like = '%' . $searchUsers . '%';
+        $uStmt = $pdo->prepare("SELECT id, name, email, phone, created_at FROM users WHERE role = 'user' AND (name LIKE ? OR email LIKE ? OR phone LIKE ?) ORDER BY id DESC LIMIT 10 OFFSET $offsetUsers");
+        $uStmt->execute([$like, $like, $like]);
+        $users = $uStmt->fetchAll();
+    } else {
+        $users = $pdo->query("SELECT id, name, email, phone, created_at FROM users WHERE role = 'user' ORDER BY id DESC LIMIT 10 OFFSET $offsetUsers")->fetchAll();
+    }
 
-    // 3. Fetch Medicines
-    $medicines = $pdo->query("SELECT id, name, manufacturer, mrp, discount_price, stock FROM medicines ORDER BY id ASC LIMIT 10")->fetchAll();
+    // 3. Fetch Medicines (Paginated + Search)
+    $searchMeds = trim($_GET['search_meds'] ?? '');
+    $pageMeds = max(1, isset($_GET['page_meds']) ? (int)$_GET['page_meds'] : 1);
+    if ($searchMeds !== '') {
+        $likeMed = '%' . $searchMeds . '%';
+        $mCnt = $pdo->prepare("SELECT COUNT(*) FROM medicines WHERE name LIKE ? OR manufacturer LIKE ?");
+        $mCnt->execute([$likeMed, $likeMed]);
+        $totalMeds = (int)$mCnt->fetchColumn();
+    } else {
+        $totalMeds = (int)$pdo->query("SELECT COUNT(*) FROM medicines")->fetchColumn();
+    }
+    $totalPagesMeds = max(1, (int)ceil($totalMeds / 10));
+    if ($pageMeds > $totalPagesMeds) $pageMeds = $totalPagesMeds;
+    $offsetMeds = ($pageMeds - 1) * 10;
+    if ($searchMeds !== '') {
+        $likeMed = '%' . $searchMeds . '%';
+        $mStmt = $pdo->prepare("SELECT id, name, manufacturer, mrp, discount_price, stock FROM medicines WHERE name LIKE ? OR manufacturer LIKE ? ORDER BY id ASC LIMIT 10 OFFSET $offsetMeds");
+        $mStmt->execute([$likeMed, $likeMed]);
+        $medicines = $mStmt->fetchAll();
+    } else {
+        $medicines = $pdo->query("SELECT id, name, manufacturer, mrp, discount_price, stock FROM medicines ORDER BY id ASC LIMIT 10 OFFSET $offsetMeds")->fetchAll();
+    }
 
     // 4. Fetch Doctors
     $doctors = $pdo->query("SELECT id, name, specialization, experience, fee FROM doctors ORDER BY id ASC LIMIT 10")->fetchAll();
@@ -111,6 +146,32 @@ try {
     error_log('Admin dashboard error: ' . $e->getMessage());
     http_response_code(500);
     die("A database error occurred. Please check server logs.");
+}
+
+// Handle Medicine Stock Update Request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_medicine_stock') {
+    if (!csrf_valid($_POST)) {
+        http_response_code(403);
+        die("Invalid or missing CSRF token.");
+    }
+
+    $medId = (int)($_POST['medicine_id'] ?? 0);
+    $newStock = (int)($_POST['stock'] ?? -1);
+
+    if ($medId <= 0 || $newStock < 0) {
+        http_response_code(400);
+        die("Invalid medicine stock request.");
+    }
+
+    try {
+        $stmt = $pdo->prepare("UPDATE medicines SET stock = ? WHERE id = ?");
+        $stmt->execute([$newStock, $medId]);
+        header("Location: index?status_updated=1#v-pills-meds");
+        exit;
+    } catch (PDOException $e) {
+        error_log("Admin medicine stock update error: " . $e->getMessage());
+        die("Error updating medicine stock. Please try again.");
+    }
 }
 
 // Handle Order Status Update Request
@@ -319,7 +380,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                 <!-- 2. MANAGE USERS PANEL -->
                 <div class="tab-pane fade" id="v-pills-users" role="tabpanel" aria-labelledby="v-pills-users-tab" data-testid="panel-users">
-                    <h3 class="fw-bold mb-4">Registered Patient Directory</h3>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                        <h3 class="fw-bold mb-0">Registered Patient Directory</h3>
+                        <form method="GET" action="index#v-pills-users" class="d-flex gap-2">
+                            <input type="text" class="form-control form-control-sm" name="search_users" value="<?= htmlspecialchars($searchUsers) ?>" placeholder="Search name, email, phone..." data-testid="admin-users-search">
+                            <button type="submit" class="btn btn-sm btn-success">Search</button>
+                            <?php if ($searchUsers !== ''): ?>
+                                <a href="index#v-pills-users" class="btn btn-sm btn-outline-secondary">Reset</a>
+                            <?php endif; ?>
+                        </form>
+                    </div>
                     <div class="card admin-card p-4 bg-white">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle" data-testid="admin-users-table">
@@ -353,7 +423,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                 <!-- 3. MEDICINES CATALOG PANEL -->
                 <div class="tab-pane fade" id="v-pills-meds" role="tabpanel" aria-labelledby="v-pills-meds-tab" data-testid="panel-meds">
-                    <h3 class="fw-bold mb-4">Pharmacy Medicines List</h3>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                        <h3 class="fw-bold mb-0">Pharmacy Medicines List</h3>
+                        <form method="GET" action="index#v-pills-meds" class="d-flex gap-2">
+                            <input type="text" class="form-control form-control-sm" name="search_meds" value="<?= htmlspecialchars($searchMeds) ?>" placeholder="Search medicine or brand..." data-testid="admin-meds-search">
+                            <button type="submit" class="btn btn-sm btn-success">Search</button>
+                            <?php if ($searchMeds !== ''): ?>
+                                <a href="index#v-pills-meds" class="btn btn-sm btn-outline-secondary">Reset</a>
+                            <?php endif; ?>
+                        </form>
+                    </div>
                     <div class="card admin-card p-4 bg-white">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle" data-testid="admin-meds-table">
@@ -365,6 +444,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                         <th>MRP</th>
                                         <th>Discount Price</th>
                                         <th>Stock Qty</th>
+                                        <th class="text-end">Update Stock</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -375,12 +455,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                             <td><?= htmlspecialchars($m['manufacturer']) ?></td>
                                             <td>₹<?= number_format($m['mrp'], 2) ?></td>
                                             <td class="text-success fw-bold">₹<?= number_format($m['discount_price'], 2) ?></td>
-                                            <td class="fw-bold"><?= $m['stock'] ?></td>
+                                            <td class="fw-bold">
+                                                <span class="badge <?= (int)$m['stock'] > 0 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger' ?>">
+                                                    <?= (int)$m['stock'] ?>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <form method="POST" action="index#v-pills-meds" class="d-inline-flex gap-2 align-items-center">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="action" value="update_medicine_stock">
+                                                    <input type="hidden" name="medicine_id" value="<?= $m['id'] ?>">
+                                                    <input type="number" name="stock" min="0" value="<?= (int)$m['stock'] ?>" class="form-control form-control-sm" style="width: 90px;" data-testid="med-stock-input-<?= $m['id'] ?>">
+                                                    <button type="submit" class="btn btn-success btn-sm" data-testid="med-stock-save-<?= $m['id'] ?>">Save</button>
+                                                </form>
+                                            </td>
                                         </tr>
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
                         </div>
+                        <?= render_admin_pagination('page_meds', $pageMeds, $totalPagesMeds, '#v-pills-meds', 'meds') ?>
                     </div>
                 </div>
 

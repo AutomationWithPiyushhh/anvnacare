@@ -20,6 +20,11 @@ require_once 'includes/header.php';
                     <div class="wizard-step" id="step3Indicator" data-testid="step-3-indicator">3</div>
                 </div>
 
+                <!-- Error Alert -->
+                <div class="alert alert-danger d-none small mb-3" id="errorAlert" role="alert">
+                    <span id="errorMessage"></span>
+                </div>
+
                 <!-- Step 1: Email Form -->
                 <div id="step1Container" class="" data-testid="step-1-container">
                     <form id="emailForm" novalidate>
@@ -35,7 +40,7 @@ require_once 'includes/header.php';
                 <!-- Step 2: OTP Verification Form -->
                 <div id="step2Container" class="d-none" data-testid="step-2-container">
                     <div class="alert alert-info text-center small mb-3">
-                        <i class="bi bi-info-circle-fill me-1"></i> For testing, please enter OTP: <strong>123456</strong>
+                        <i class="bi bi-info-circle-fill me-1"></i> Enter the 6-digit OTP (<strong id="demoOtpValue">check your email</strong>)
                     </div>
                     <form id="otpForm" novalidate>
                         <div class="mb-3">
@@ -88,15 +93,15 @@ document.addEventListener('DOMContentLoaded', function () {
     const otpForm = document.getElementById('otpForm');
     const passwordForm = document.getElementById('passwordResetForm');
 
-    const resetPasswordForm = document.getElementById('resetPasswordForm');
-
     const emailInput = document.getElementById('emailInput');
     const otpInput = document.getElementById('otpInput');
     const newPasswordInput = document.getElementById('newPasswordInput');
     const confirmPasswordInput = document.getElementById('confirmPasswordInput');
+    const demoOtpValue = document.getElementById('demoOtpValue');
 
     const errorAlert = document.getElementById('errorAlert');
     const errorMessage = document.getElementById('errorMessage');
+    let resetEmail = '';
 
     function showError(msg) {
         errorMessage.innerText = msg;
@@ -107,8 +112,12 @@ document.addEventListener('DOMContentLoaded', function () {
         errorAlert.classList.add('d-none');
     }
 
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
     // Step 1: Send OTP
-    emailForm.addEventListener('submit', function (e) {
+    emailForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         hideError();
         const email = emailInput.value.trim();
@@ -117,36 +126,66 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        showToast('Sending OTP to ' + email, 'info');
-        setTimeout(() => {
-            emailSection.classList.add('d-none');
-            otpSection.classList.remove('d-none');
-            showToast('OTP sent successfully! (Mock OTP: 123456)', 'success');
-        }, 800);
+        try {
+            const res = await fetch('api/forgot-password.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+                body: JSON.stringify({ action: 'send_otp', email })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                showError(data.message || 'Unable to send OTP.');
+                return;
+            }
+            resetEmail = email;
+            if (demoOtpValue && data.demo_otp) {
+                demoOtpValue.innerText = 'OTP: ' + data.demo_otp;
+            }
+            step1.classList.add('d-none');
+            step2.classList.remove('d-none');
+            ind1.classList.add('completed');
+            ind2.classList.add('active');
+            wizardLine.style.width = '50%';
+            showToast(data.message || 'OTP sent successfully!', 'success');
+        } catch (err) {
+            showError('Network error while sending OTP.');
+        }
     });
 
     // Step 2: Verify OTP
-    otpForm.addEventListener('submit', function (e) {
+    otpForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         hideError();
         const otp = otpInput.value.trim();
-        
-        // Mock check for 123456 or 6 digit number
         if (otp.length !== 6 || !/^\d+$/.test(otp)) {
-            showError('Invalid OTP code. Enter a 6-digit number (e.g. 123456)');
+            showError('Invalid OTP code. Enter a 6-digit number.');
             return;
         }
 
-        showToast('Verifying OTP...', 'info');
-        setTimeout(() => {
-            otpSection.classList.add('d-none');
-            resetPasswordSection.classList.remove('d-none');
-            showToast('OTP Verified! Create your new password.', 'success');
-        }, 800);
+        try {
+            const res = await fetch('api/forgot-password.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+                body: JSON.stringify({ action: 'verify_otp', email: resetEmail, otp })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                showError(data.message || 'OTP verification failed.');
+                return;
+            }
+            step2.classList.add('d-none');
+            step3.classList.remove('d-none');
+            ind2.classList.add('completed');
+            ind3.classList.add('active');
+            wizardLine.style.width = '100%';
+            showToast(data.message || 'OTP verified! Create your new password.', 'success');
+        } catch (err) {
+            showError('Network error while verifying OTP.');
+        }
     });
 
     // Step 3: Reset Password
-    resetPasswordForm.addEventListener('submit', function (e) {
+    passwordForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         hideError();
         const newPass = newPasswordInput.value;
@@ -156,25 +195,33 @@ document.addEventListener('DOMContentLoaded', function () {
             showError('Password must be at least 6 characters.');
             return;
         }
-
         if (newPass !== confirmPass) {
             showError('Passwords do not match.');
             return;
         }
 
-        showToast('Updating password...', 'info');
-        setTimeout(() => {
-            // We simulate hitting a DB update password API endpoint
-            hideLoader();
-            showToast('Password reset successfully. Please login with your new credentials.', 'success');
+        try {
+            const res = await fetch('api/forgot-password.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrfToken() },
+                body: JSON.stringify({ action: 'reset_password', email: resetEmail, password: newPass })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                showError(data.message || 'Failed to update password.');
+                return;
+            }
+            showToast(data.message || 'Password reset successfully.', 'success');
             setTimeout(() => {
                 window.location.href = 'login';
             }, 1500);
-        }, 1000);
+        } catch (err) {
+            showError('Network error while resetting password.');
+        }
     });
 });
 </script>
 
 <?php
-require_once 'includes/header.php';
+require_once 'includes/footer.php';
 ?>

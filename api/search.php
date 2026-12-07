@@ -65,5 +65,6 @@ try {
     echo json_encode(['success' => true, 'results' => $results]);
 
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Query error: ' . $e->getMessage(), 'results' => []]);
+    error_log('Search API error: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'message' => 'Search failed. Please try again later.', 'results' => []]);
 }

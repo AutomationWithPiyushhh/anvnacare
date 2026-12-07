@@ -179,7 +179,7 @@ function triggerPhotoSelect() {
     document.getElementById('profilePhotoInput').click();
 }
 
-// Simulating Profile Photo Upload (QA challenge progress bars)
+// Real Profile Photo Upload
 function handlePhotoSelect(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
@@ -190,25 +190,42 @@ function handlePhotoSelect(input) {
         progressBox.classList.remove('d-none');
         progressBar.style.width = '0%';
 
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += 20;
-            progressBar.style.width = progress + '%';
+        const formData = new FormData();
+        formData.append('type', 'avatar');
+        formData.append('file', file);
 
-            if (progress >= 100) {
-                clearInterval(interval);
-                setTimeout(() => {
-                    progressBox.classList.add('d-none');
-                    // Render locally loaded temporary image path as verification
-                    const reader = new FileReader();
-                    reader.onload = function (e) {
-                        avatar.src = e.target.result;
-                    };
-                    reader.readAsDataURL(file);
-                    showToast('Profile photo updated successfully (Mock uploader).', 'success');
-                }, 300);
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', 'api/upload-file.php', true);
+        xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+
+        xhr.upload.onprogress = function (e) {
+            if (e.lengthComputable) {
+                progressBar.style.width = Math.round((e.loaded / e.total) * 100) + '%';
             }
-        }, 150); // Total 0.75 seconds upload
+        };
+
+        xhr.onload = function () {
+            progressBox.classList.add('d-none');
+            try {
+                const res = JSON.parse(xhr.responseText);
+                if (xhr.status >= 200 && xhr.status < 300 && res.success) {
+                    avatar.src = res.path;
+                    showToast(res.message || 'Profile photo updated successfully.', 'success');
+                } else {
+                    showToast(res.message || 'Failed to upload profile photo.', 'danger');
+                }
+            } catch (err) {
+                showToast('Failed to upload profile photo.', 'danger');
+            }
+        };
+
+        xhr.onerror = function () {
+            progressBox.classList.add('d-none');
+            showToast('Network error while uploading photo.', 'danger');
+        };
+
+        xhr.send(formData);
     }
 }
 

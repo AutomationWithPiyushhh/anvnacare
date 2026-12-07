@@ -152,7 +152,7 @@ function triggerAddToCart() {
     addToCart(<?= $med['id'] ?>, 'medicine', qty);
 }
 
-// Prescription Upload simulation
+// Prescription Upload
 function triggerFileSelect() {
     const fileInput = document.getElementById('prescriptionFileInput');
     if (fileInput) fileInput.click();
@@ -160,8 +160,7 @@ function triggerFileSelect() {
 
 function handleFileSelect(input) {
     if (input.files && input.files[0]) {
-        const file = input.files[0];
-        simulateUpload(file.name);
+        uploadPrescription(input.files[0]);
     }
 }
 
@@ -188,13 +187,13 @@ document.addEventListener('DOMContentLoaded', function () {
             const dt = e.dataTransfer;
             const files = dt.files;
             if (files.length > 0) {
-                simulateUpload(files[0].name);
+                uploadPrescription(files[0]);
             }
         });
     }
 });
 
-function simulateUpload(filename) {
+function uploadPrescription(file) {
     const statusContainer = document.getElementById('uploadStatusContainer');
     const nameLabel = document.getElementById('uploadedFileName');
     const percentLabel = document.getElementById('uploadPercent');
@@ -205,22 +204,48 @@ function simulateUpload(filename) {
 
     statusContainer.classList.remove('d-none');
     successAlert.classList.add('d-none');
-    nameLabel.innerText = filename;
+    nameLabel.innerText = file.name;
     progressBar.style.width = '0%';
     percentLabel.innerText = '0%';
 
-    let progress = 0;
-    const interval = setInterval(() => {
-        progress += 10;
-        progressBar.style.width = progress + '%';
-        percentLabel.innerText = progress + '%';
+    const formData = new FormData();
+    formData.append('type', 'prescription');
+    formData.append('file', file);
 
-        if (progress >= 100) {
-            clearInterval(interval);
-            successAlert.classList.remove('d-none');
-            showToast('Prescription uploaded successfully.', 'success');
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', 'api/upload-file.php', true);
+    xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+
+    xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) {
+            const pct = Math.round((e.loaded / e.total) * 100);
+            progressBar.style.width = pct + '%';
+            percentLabel.innerText = pct + '%';
         }
-    }, 150); // Takes 1.5 seconds in total
+    };
+
+    xhr.onload = function () {
+        try {
+            const res = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && res.success) {
+                progressBar.style.width = '100%';
+                percentLabel.innerText = '100%';
+                successAlert.classList.remove('d-none');
+                showToast(res.message || 'Prescription uploaded successfully.', 'success');
+            } else {
+                showToast(res.message || 'Prescription upload failed.', 'danger');
+            }
+        } catch (err) {
+            showToast('Prescription upload failed.', 'danger');
+        }
+    };
+
+    xhr.onerror = function () {
+        showToast('Network error during prescription upload.', 'danger');
+    };
+
+    xhr.send(formData);
 }
 </script>
 
