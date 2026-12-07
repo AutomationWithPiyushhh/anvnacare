@@ -97,5 +97,64 @@
 <!-- Bug Reporting Client JavaScript -->
 <script src="assets/js/bug-report.js"></script>
 
+<?php if (isset($pdo) && function_exists('should_show_restock_notice') && should_show_restock_notice($pdo, isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null)): ?>
+<!-- One-Time Medicine Restock Announcement Modal -->
+<div class="modal fade" id="restockNoticeModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="restockNoticeTitle" aria-hidden="true" data-testid="restock-notice-modal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-body p-4 text-center">
+                <div class="mb-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-success bg-opacity-10 text-success" style="width: 64px; height: 64px;">
+                        <i class="bi bi-capsule-pill fs-2"></i>
+                    </span>
+                </div>
+                <h5 class="fw-bold text-dark mb-2" id="restockNoticeTitle">All Medicines Restocked!</h5>
+                <p class="text-muted mb-4">
+                    Good news! We have added <strong>+50 units</strong> of stock to every medicine so you can order without any interruption.
+                </p>
+                <button type="button" class="btn btn-success px-4 py-2 fw-semibold rounded-pill" id="restockNoticeThanksBtn" data-testid="restock-notice-thanks-btn">
+                    Thanks
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const noticeKey = <?= json_encode(RESTOCK_NOTICE_KEY) ?>;
+    const storageKey = 'anvna_notice_' + noticeKey;
+    if (localStorage.getItem(storageKey) === '1') {
+        return;
+    }
+    const modalEl = document.getElementById('restockNoticeModal');
+    const thanksBtn = document.getElementById('restockNoticeThanksBtn');
+    if (!modalEl || !thanksBtn || typeof bootstrap === 'undefined') {
+        return;
+    }
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+
+    thanksBtn.addEventListener('click', async function () {
+        thanksBtn.disabled = true;
+        localStorage.setItem(storageKey, '1');
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            await fetch('api/ack-notice.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify({ notice_key: noticeKey })
+            });
+        } catch (e) {
+            // localStorage already prevents showing again in this browser
+        }
+        modal.hide();
+    });
+});
+</script>
+<?php endif; ?>
+
 </body>
 </html>

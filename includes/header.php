@@ -5,6 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/remember.php';
+require_once __DIR__ . '/restock_notice.php';
 
 // Check "Remember Me" Cookie if user is not logged in
 if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_user'])) {
@@ -19,6 +20,9 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_user'])) {
         clear_remember_cookie();
     }
 }
+
+// Run one-time medicine restock migration (+50 stock to all medicines)
+ensure_restock_migration($pdo);
 
 // Calculate Cart Item Count
 $cartCount = 0;
