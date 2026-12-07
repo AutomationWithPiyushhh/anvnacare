@@ -85,7 +85,8 @@ if (isset($_GET['download_invoice'])) {
         exit;
 
     } catch (PDOException $e) {
-        die("Error generating invoice: " . $e->getMessage());
+        error_log('Invoice generation error: ' . $e->getMessage());
+        die("Error generating invoice. Please try again later.");
     }
 }
 
@@ -99,7 +100,8 @@ try {
     $orders = $stmt->fetchAll();
 
 } catch (PDOException $e) {
-    die("Database error: " . $e->getMessage());
+    error_log('Orders page error: ' . $e->getMessage());
+    die("A database error occurred. Please try again later.");
 }
 ?>
 
@@ -153,6 +155,32 @@ try {
                             <div id="collapse<?= $order['id'] ?>" class="accordion-collapse collapse <?= $index === 0 ? 'show' : '' ?>" aria-labelledby="heading<?= $order['id'] ?>" data-bs-parent="#ordersAccordion">
                                 <div class="accordion-body bg-white p-4">
 
+                                    <?php
+                                    $steps = ['Placed', 'Processing', 'Shipped', 'Delivered'];
+                                    $currentStatus = $order['order_status'];
+                                    $isCancelled = ($currentStatus === 'Cancelled');
+                                    $activeIndex = array_search($currentStatus, $steps, true);
+                                    if ($activeIndex === false) $activeIndex = 0;
+                                    ?>
+                                    <?php if ($isCancelled): ?>
+                                        <div class="alert alert-danger py-2 px-3 small mb-3 d-flex align-items-center gap-2" data-testid="order-cancelled-banner-<?= $order['id'] ?>">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                            <span>This order has been <strong>Cancelled</strong>.</span>
+                                        </div>
+                                    <?php else: ?>
+                                        <div class="order-stepper" data-testid="order-stepper-<?= $order['id'] ?>">
+                                            <?php foreach ($steps as $sIdx => $stepLabel): ?>
+                                                <?php $done = ($sIdx <= $activeIndex); ?>
+                                                <div class="order-step <?= $done ? 'done' : '' ?>">
+                                                    <div class="order-step-circle">
+                                                        <?= $done ? '<i class="bi bi-check-lg"></i>' : ($sIdx + 1) ?>
+                                                    </div>
+                                                    <div class="small fw-semibold <?= $done ? 'text-success' : 'text-muted' ?>"><?= $stepLabel ?></div>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <h6 class="fw-bold text-secondary mb-3">Purchased Items</h6>
                                     <div class="table-responsive mb-3">
                                         <table class="table align-middle table-sm" data-testid="order-items-table">
@@ -186,10 +214,13 @@ try {
                                             <div>Coupon Discount: <strong class="text-danger">-₹<?= number_format($order['discount_amount'], 2) ?></strong></div>
                                         </div>
 
-                                        <!-- Invoice Button -->
-                                        <div class="col-md-5 text-md-end">
+                                        <!-- Invoice Buttons -->
+                                        <div class="col-md-5 text-md-end d-flex justify-content-md-end gap-2 flex-wrap">
+                                            <button type="button" class="btn btn-success btn-sm d-inline-flex align-items-center gap-2" onclick="printOrderInvoice(<?= $order['id'] ?>, <?= htmlspecialchars(json_encode($order['order_number']), ENT_QUOTES) ?>)" data-testid="print-invoice-btn-<?= $order['id'] ?>">
+                                                <i class="bi bi-printer-fill"></i> Print / Save PDF
+                                            </button>
                                             <a href="orders?download_invoice=<?= $order['id'] ?>" class="btn btn-outline-success btn-sm d-inline-flex align-items-center gap-2" id="downloadInvoiceBtn-<?= $order['id'] ?>" data-testid="download-invoice-btn">
-                                                <i class="bi bi-file-earmark-arrow-down-fill"></i> Download Invoice Bill (TXT)
+                                                <i class="bi bi-file-earmark-arrow-down-fill"></i> Download TXT
                                             </a>
                                         </div>
                                     </div>
@@ -204,6 +235,42 @@ try {
         </div>
     </div>
 </div>
+
+<script>
+function printOrderInvoice(orderId, orderNumber) {
+    const collapseEl = document.getElementById('collapse' + orderId);
+    if (!collapseEl) return;
+    const tableHtml = collapseEl.querySelector('.table-responsive')?.innerHTML || '';
+    const summaryHtml = collapseEl.querySelector('.col-md-7')?.innerHTML || '';
+    const win = window.open('', '_blank', 'width=800,height=650');
+    if (!win) return;
+    win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Invoice - ${orderNumber}</title>
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+            <style>body { padding: 32px; font-family: system-ui, sans-serif; }</style>
+        </head>
+        <body>
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                <div>
+                    <h3 class="text-success fw-bold mb-0">ANVNA Care</h3>
+                    <small class="text-muted">Healthcare Companion Platform</small>
+                </div>
+                <div class="text-end">
+                    <h5 class="mb-0">Order #${orderNumber}</h5>
+                </div>
+            </div>
+            ${tableHtml}
+            <div class="mt-4 pt-3 border-top">${summaryHtml}</div>
+            <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+    `);
+    win.document.close();
+}
+</script>
 
 <?php
 require_once 'includes/footer.php';

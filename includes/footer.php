@@ -87,6 +87,36 @@
     <span class="d-none d-sm-inline">Report a Bug</span>
 </a>
 
+<!-- Floating Smart Care Assistant Button (Bottom Right) -->
+<button type="button" class="btn btn-success shadow-lg d-flex align-items-center gap-2 rounded-pill px-3 py-2 fw-bold position-fixed" style="bottom: 20px; right: 20px; z-index: 999;" id="careAssistantToggleBtn" data-testid="care-assistant-toggle-btn">
+    <i class="bi bi-chat-heart-fill fs-5"></i>
+    <span class="d-none d-sm-inline">Care Assistant</span>
+</button>
+
+<!-- Floating Smart Care Assistant Card -->
+<div class="card shadow-lg border-0 d-none" id="careAssistantCard" data-testid="care-assistant-card">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-2 px-3">
+        <span class="fw-bold small"><i class="bi bi-stars me-1"></i> ANVNA Care Assistant</span>
+        <button type="button" class="btn-close btn-close-white btn-sm" id="careAssistantCloseBtn" aria-label="Close"></button>
+    </div>
+    <div class="card-body p-3" id="careAssistantBody">
+        <p class="small text-muted mb-2">Ask about a symptom, medicine, lab test, or specialist:</p>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 care-chip" data-query="Fever">Fever</button>
+            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 care-chip" data-query="Heart">Heart</button>
+            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 care-chip" data-query="Vitamin">Vitamin</button>
+            <button type="button" class="btn btn-outline-success btn-sm py-0 px-2 care-chip" data-query="Diabetes">Diabetes</button>
+        </div>
+        <div id="careAssistantResults" class="small"></div>
+    </div>
+    <div class="card-footer p-2 bg-transparent">
+        <form id="careAssistantForm" class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" id="careAssistantInput" placeholder="e.g. fever, vitamin, cardio..." required>
+            <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-send-fill"></i></button>
+        </form>
+    </div>
+</div>
+
 <!-- Custom Toast Notification Container (Dynamic Alert Toasts) -->
 <div id="customToastContainer" data-testid="toast-container"></div>
 
@@ -99,7 +129,125 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Heartbeat every 30s to keep live visitor activity updated (count shown to admins only)
+    // 1. Dark Mode Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeToggleIcon');
+    function syncThemeIcon(theme) {
+        if (!themeIcon) return;
+        themeIcon.className = theme === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill';
+    }
+    syncThemeIcon(document.documentElement.getAttribute('data-bs-theme') || 'light');
+    if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+            const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-bs-theme', next);
+            localStorage.setItem('anvna_theme', next);
+            syncThemeIcon(next);
+        });
+    }
+
+    // 2. Click-to-Copy Festival Coupon
+    const copyCouponBtn = document.getElementById('copyFestivalCouponBtn');
+    if (copyCouponBtn) {
+        copyCouponBtn.addEventListener('click', async function () {
+            const code = copyCouponBtn.getAttribute('data-coupon') || '';
+            if (!code) return;
+            try {
+                await navigator.clipboard.writeText(code);
+                if (typeof showToast === 'function') {
+                    showToast('Coupon "' + code + '" copied! Apply it at checkout.', 'success');
+                }
+            } catch (e) {
+                if (typeof showToast === 'function') {
+                    showToast('Use coupon code: ' + code, 'info');
+                }
+            }
+        });
+    }
+
+    // 3. Smart Care Assistant Widget
+    const assistantToggle = document.getElementById('careAssistantToggleBtn');
+    const assistantCard = document.getElementById('careAssistantCard');
+    const assistantClose = document.getElementById('careAssistantCloseBtn');
+    const assistantForm = document.getElementById('careAssistantForm');
+    const assistantInput = document.getElementById('careAssistantInput');
+    const assistantResults = document.getElementById('careAssistantResults');
+
+    async function runAssistantQuery(query) {
+        if (!assistantResults) return;
+        assistantResults.innerHTML = '<div class="text-muted">Searching catalog...</div>';
+        try {
+            const res = await fetch('api/assistant.php?q=' + encodeURIComponent(query));
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                assistantResults.innerHTML = '<div class="text-danger">' + (data.message || 'Unable to search.') + '</div>';
+                return;
+            }
+            if (!data.items || data.items.length === 0) {
+                assistantResults.innerHTML = '<div class="text-muted">' + (data.summary || 'No matches found.') + '</div>';
+                return;
+            }
+            assistantResults.innerHTML = data.items.map(function (item) {
+                const div = document.createElement('div');
+                div.className = 'p-2 mb-2 rounded border d-flex justify-content-between align-items-center gap-2';
+                const left = document.createElement('div');
+                const title = document.createElement('div');
+                title.className = 'fw-semibold';
+                title.textContent = item.title;
+                const sub = document.createElement('div');
+                sub.className = 'text-muted';
+                sub.style.fontSize = '0.75rem';
+                sub.textContent = item.type + ' • ' + item.subtitle + ' • ' + item.price;
+                left.appendChild(title);
+                left.appendChild(sub);
+                const link = document.createElement('a');
+                link.href = item.url;
+                link.className = 'btn btn-sm btn-outline-success py-0 px-2';
+                link.textContent = 'View';
+                div.appendChild(left);
+                div.appendChild(link);
+                return div.outerHTML;
+            }).join('');
+        } catch (e) {
+            assistantResults.innerHTML = '<div class="text-danger">Network error. Please try again.</div>';
+        }
+    }
+
+    if (assistantToggle && assistantCard) {
+        assistantToggle.addEventListener('click', function () {
+            assistantCard.classList.toggle('d-none');
+            if (!assistantCard.classList.contains('d-none') && assistantInput) {
+                assistantInput.focus();
+            }
+        });
+    }
+    if (assistantClose && assistantCard) {
+        assistantClose.addEventListener('click', function () {
+            assistantCard.classList.add('d-none');
+        });
+    }
+    if (assistantForm && assistantInput) {
+        assistantForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            const q = assistantInput.value.trim();
+            if (q) runAssistantQuery(q);
+        });
+    }
+    document.querySelectorAll('.care-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            const q = chip.getAttribute('data-query') || '';
+            if (assistantInput) assistantInput.value = q;
+            if (q) runAssistantQuery(q);
+        });
+    });
+
+    // 4. Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+
+    // 5. Heartbeat every 30s to keep live visitor activity updated (count shown to admins only)
     const liveEl = document.getElementById('liveTestersText');
     setInterval(async function () {
         try {

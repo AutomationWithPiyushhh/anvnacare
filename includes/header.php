@@ -48,8 +48,17 @@ if (isset($_SESSION['user_id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ANVNA Care - Premium Healthcare Platform</title>
-    <!-- Favicon -->
+    <!-- Favicon & PWA -->
     <link rel="icon" type="image/svg+xml" href="assets/images/logo.svg">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a6c42">
+    <script>
+    (function () {
+        var saved = localStorage.getItem('anvna_theme');
+        var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-bs-theme', theme);
+    })();
+    </script>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
     <!-- Bootstrap Icons -->
@@ -79,6 +88,9 @@ if (isset($_SESSION['user_id'])) {
             <div class="anvna-marquee-wrap fw-medium" id="festivalOfferMarquee" data-testid="festival-offer-marquee">
                 <span class="anvna-marquee-track" id="festivalOfferText" data-testid="festival-offer-text">
                     <?= htmlspecialchars($activeFestivalOffer['text']) ?>
+                    <button type="button" class="btn btn-sm btn-light text-success fw-bold py-0 px-2 ms-2 rounded-pill" id="copyFestivalCouponBtn" data-testid="copy-festival-coupon-btn" data-coupon="<?= htmlspecialchars($activeFestivalOffer['code']) ?>" title="Click to copy coupon code">
+                        <i class="bi bi-clipboard me-1"></i><?= htmlspecialchars($activeFestivalOffer['code']) ?>
+                    </button>
                 </span>
             </div>
             <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin'): ?>
@@ -131,8 +143,12 @@ if (isset($_SESSION['user_id'])) {
                     <div id="globalSearchSuggestions" class="autosuggest-list d-none" data-testid="search-suggestions-box"></div>
                 </div>
 
-                <!-- Right Side Actions (Cart & Auth) -->
+                <!-- Right Side Actions (Theme, Cart & Auth) -->
                 <div class="d-flex align-items-center gap-3">
+                    <!-- Dark Mode Toggle -->
+                    <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle d-flex align-items-center justify-content-center" id="themeToggleBtn" data-testid="theme-toggle-btn" style="width: 36px; height: 36px;" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+                        <i class="bi bi-moon-stars-fill" id="themeToggleIcon"></i>
+                    </button>
                     <!-- Cart -->
                     <a class="btn position-relative px-2 py-1" href="cart" id="navCart" data-testid="nav-cart" aria-label="Shopping Cart">
                         <i class="bi bi-cart3 fs-4 text-success"></i>

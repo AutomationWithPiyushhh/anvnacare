@@ -1,0 +1,17 @@
+{
+  "name": "ANVNA Care - Healthcare Platform",
+  "short_name": "ANVNA Care",
+  "description": "Buy medicines online, consult experienced doctors, and book diagnostic lab tests.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbfdfc",
+  "theme_color": "#0a6c42",
+  "icons": [
+    {
+      "src": "assets/images/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
