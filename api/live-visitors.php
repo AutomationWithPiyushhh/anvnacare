@@ -10,9 +10,12 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/live_announcement.php';
 
 $count = track_and_count_live_visitors($pdo);
+$isAdmin = isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin';
 
-echo json_encode([
-    'success' => true,
-    'count' => $count,
-    'text' => format_live_testers_text($count),
-]);
+$response = ['success' => true];
+if ($isAdmin) {
+    $response['count'] = $count;
+    $response['text'] = format_live_testers_text($count);
+}
+
+echo json_encode($response);

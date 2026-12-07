@@ -11,6 +11,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/live_announcement.php';
 
 try {
     // 1. Gather Metrics
@@ -22,6 +23,8 @@ try {
     $appCount = $pdo->query("SELECT COUNT(*) FROM appointments")->fetchColumn();
     $bugCount = $pdo->query("SELECT COUNT(*) FROM bug_reports")->fetchColumn();
     $openBugCount = $pdo->query("SELECT COUNT(*) FROM bug_reports WHERE status = 'Open'")->fetchColumn();
+    $liveVisitorCount = track_and_count_live_visitors($pdo, '/admin/index');
+    $recentVisitors = get_recent_visitors($pdo, 50);
 
     // Helper function to build page URL
     function getPageUrl($paramName, $pageValue) {
@@ -29,6 +32,38 @@ try {
         $params[$paramName] = $pageValue;
         unset($params['status_updated']);
         return '?' . http_build_query($params);
+    }
+
+    // Windowed pagination helper (shows up to 10 page digits + <<, <, >, >>)
+    function render_admin_pagination(string $paramName, int $currentPage, int $totalPages, string $hash, string $prefix): string {
+        if ($totalPages <= 1) {
+            return '';
+        }
+        $maxVisible = 10;
+        $half = intdiv($maxVisible, 2);
+        $start = max(1, $currentPage - $half);
+        $end = min($totalPages, $start + $maxVisible - 1);
+        if (($end - $start + 1) < $maxVisible) {
+            $start = max(1, $end - $maxVisible + 1);
+        }
+
+        $prevDisabled = $currentPage <= 1 ? 'disabled' : '';
+        $nextDisabled = $currentPage >= $totalPages ? 'disabled' : '';
+
+        $html = '<nav aria-label="Page navigation" class="mt-4" data-testid="' . $prefix . '-pagination">';
+        $html .= '<ul class="pagination pagination-sm flex-wrap justify-content-center mb-0">';
+        $html .= '<li class="page-item ' . $prevDisabled . '"><a class="page-link" href="' . getPageUrl($paramName, 1) . $hash . '" data-testid="' . $prefix . '-first-page" title="First">&laquo;&laquo;</a></li>';
+        $html .= '<li class="page-item ' . $prevDisabled . '"><a class="page-link" href="' . getPageUrl($paramName, max(1, $currentPage - 1)) . $hash . '" data-testid="' . $prefix . '-prev-page" title="Previous">&lt;</a></li>';
+
+        for ($i = $start; $i <= $end; $i++) {
+            $active = ($currentPage === $i) ? 'active' : '';
+            $html .= '<li class="page-item ' . $active . '"><a class="page-link" href="' . getPageUrl($paramName, $i) . $hash . '" data-testid="' . $prefix . '-page-' . $i . '">' . $i . '</a></li>';
+        }
+
+        $html .= '<li class="page-item ' . $nextDisabled . '"><a class="page-link" href="' . getPageUrl($paramName, min($totalPages, $currentPage + 1)) . $hash . '" data-testid="' . $prefix . '-next-page" title="Next">&gt;</a></li>';
+        $html .= '<li class="page-item ' . $nextDisabled . '"><a class="page-link" href="' . getPageUrl($paramName, $totalPages) . $hash . '" data-testid="' . $prefix . '-last-page" title="Last">&gt;&gt;</a></li>';
+        $html .= '</ul></nav>';
+        return $html;
     }
 
     // 2. Fetch Users (Paginated)
@@ -190,6 +225,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 <a class="nav-link-admin" id="v-pills-orders-tab" data-bs-toggle="pill" href="#v-pills-orders" role="tab" aria-controls="v-pills-orders" aria-selected="false" data-testid="tab-orders">
                     <i class="bi bi-box-seam"></i> Patient Orders
                 </a>
+                <a class="nav-link-admin" id="v-pills-visitors-tab" data-bs-toggle="pill" href="#v-pills-visitors" role="tab" aria-controls="v-pills-visitors" aria-selected="false" data-testid="tab-visitors">
+                    <i class="bi bi-activity text-success"></i> Live Visitors <span class="badge bg-success ms-1" data-testid="live-visitors-badge"><?= $liveVisitorCount ?></span>
+                </a>
                 <a class="nav-link-admin" href="bug-reports" id="adminNavBugsLink" data-testid="tab-bugs">
                     <i class="bi bi-bug-fill text-warning"></i> Bug Reports <span class="badge bg-warning text-dark ms-1" data-testid="open-bugs-badge"><?= $openBugCount ?></span>
                 </a>
@@ -309,23 +347,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </div>
                         
                         <!-- Pagination for Users -->
-                        <?php if ($totalPagesUsers > 1): ?>
-                            <nav aria-label="Page navigation" class="mt-4" data-testid="users-pagination">
-                                <ul class="pagination justify-content-center mb-0">
-                                    <li class="page-item <?= $pageUsers <= 1 ? 'disabled' : '' ?>">
-                                        <a class="page-link" href="<?= getPageUrl('page_users', $pageUsers - 1) ?>#v-pills-users" data-testid="users-prev-page">Previous</a>
-                                    </li>
-                                    <?php for ($i = 1; $i <= $totalPagesUsers; $i++): ?>
-                                        <li class="page-item <?= $pageUsers == $i ? 'active' : '' ?>">
-                                            <a class="page-link" href="<?= getPageUrl('page_users', $i) ?>#v-pills-users" data-testid="users-page-<?= $i ?>"><?= $i ?></a>
-                                        </li>
-                                    <?php endfor; ?>
-                                    <li class="page-item <?= $pageUsers >= $totalPagesUsers ? 'disabled' : '' ?>">
-                                        <a class="page-link" href="<?= getPageUrl('page_users', $pageUsers + 1) ?>#v-pills-users" data-testid="users-next-page">Next</a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        <?php endif; ?>
+                        <?= render_admin_pagination('page_users', $pageUsers, $totalPagesUsers, '#v-pills-users', 'users') ?>
                     </div>
                 </div>
 
@@ -433,23 +455,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </div>
                         
                         <!-- Pagination for Appointments -->
-                        <?php if ($totalPagesApps > 1): ?>
-                            <nav aria-label="Page navigation" class="mt-4" data-testid="apps-pagination">
-                                <ul class="pagination justify-content-center mb-0">
-                                    <li class="page-item <?= $pageApps <= 1 ? 'disabled' : '' ?>">
-                                        <a class="page-link" href="<?= getPageUrl('page_apps', $pageApps - 1) ?>#v-pills-apps" data-testid="apps-prev-page">Previous</a>
-                                    </li>
-                                    <?php for ($i = 1; $i <= $totalPagesApps; $i++): ?>
-                                        <li class="page-item <?= $pageApps == $i ? 'active' : '' ?>">
-                                            <a class="page-link" href="<?= getPageUrl('page_apps', $i) ?>#v-pills-apps" data-testid="apps-page-<?= $i ?>"><?= $i ?></a>
-                                        </li>
-                                    <?php endfor; ?>
-                                    <li class="page-item <?= $pageApps >= $totalPagesApps ? 'disabled' : '' ?>">
-                                        <a class="page-link" href="<?= getPageUrl('page_apps', $pageApps + 1) ?>#v-pills-apps" data-testid="apps-next-page">Next</a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        <?php endif; ?>
+                        <?= render_admin_pagination('page_apps', $pageApps, $totalPagesApps, '#v-pills-apps', 'apps') ?>
                     </div>
                 </div>
 
@@ -509,23 +515,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         </div>
                         
                         <!-- Pagination for Orders -->
-                        <?php if ($totalPagesOrders > 1): ?>
-                            <nav aria-label="Page navigation" class="mt-4" data-testid="orders-pagination">
-                                <ul class="pagination justify-content-center mb-0">
-                                    <li class="page-item <?= $pageOrders <= 1 ? 'disabled' : '' ?>">
-                                        <a class="page-link" href="<?= getPageUrl('page_orders', $pageOrders - 1) ?>#v-pills-orders" data-testid="orders-prev-page">Previous</a>
-                                    </li>
-                                    <?php for ($i = 1; $i <= $totalPagesOrders; $i++): ?>
-                                        <li class="page-item <?= $pageOrders == $i ? 'active' : '' ?>">
-                                            <a class="page-link" href="<?= getPageUrl('page_orders', $i) ?>#v-pills-orders" data-testid="orders-page-<?= $i ?>"><?= $i ?></a>
-                                        </li>
-                                    <?php endfor; ?>
-                                    <li class="page-item <?= $pageOrders >= $totalPagesOrders ? 'disabled' : '' ?>">
-                                        <a class="page-link" href="<?= getPageUrl('page_orders', $pageOrders + 1) ?>#v-pills-orders" data-testid="orders-next-page">Next</a>
-                                    </li>
-                                </ul>
-                            </nav>
-                        <?php endif; ?>
+                        <?= render_admin_pagination('page_orders', $pageOrders, $totalPagesOrders, '#v-pills-orders', 'orders') ?>
+                    </div>
+                </div>
+
+                <!-- 7. LIVE & RECENT VISITORS PANEL -->
+                <div class="tab-pane fade" id="v-pills-visitors" role="tabpanel" aria-labelledby="v-pills-visitors-tab" data-testid="panel-visitors">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                        <h3 class="fw-bold mb-0">Live &amp; Recent Visitors</h3>
+                        <span class="badge bg-success fs-6 px-3 py-2" data-testid="admin-live-count-badge">
+                            <?= htmlspecialchars(format_live_testers_text($liveVisitorCount)) ?>
+                        </span>
+                    </div>
+                    <div class="card admin-card p-4 bg-white">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle" data-testid="admin-visitors-table">
+                                <thead>
+                                    <tr class="text-muted small">
+                                        <th>Status</th>
+                                        <th>User / Visitor</th>
+                                        <th>Email</th>
+                                        <th>IP Address</th>
+                                        <th>Last Page</th>
+                                        <th>Last Visited (IST)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php
+                                    $onlineCutoff = time() - LIVE_VISITOR_TTL_SECONDS;
+                                    $istTz = new DateTimeZone('Asia/Kolkata');
+                                    foreach ($recentVisitors as $v):
+                                        $isOnline = ((int)$v['last_seen'] >= $onlineCutoff);
+                                        $dt = (new DateTimeImmutable('@' . (int)$v['last_seen']))->setTimezone($istTz);
+                                    ?>
+                                        <tr data-testid="visitor-row">
+                                            <td>
+                                                <?php if ($isOnline): ?>
+                                                    <span class="badge bg-success">Online</span>
+                                                <?php else: ?>
+                                                    <span class="badge bg-secondary">Offline</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="fw-semibold text-dark"><?= htmlspecialchars($v['user_name'] ?: 'Guest') ?></td>
+                                            <td><?= htmlspecialchars($v['user_email'] ?: '-') ?></td>
+                                            <td><code><?= htmlspecialchars($v['ip_address'] ?: '-') ?></code></td>
+                                            <td class="small text-muted"><?= htmlspecialchars($v['last_page'] ?: '/') ?></td>
+                                            <td class="small"><?= $dt->format('d M Y, h:i:s A') ?></td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 

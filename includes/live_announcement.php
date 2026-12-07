@@ -205,40 +205,96 @@ function ensure_festival_coupons(PDO $pdo): void {
     }
 }
 
-function track_and_count_live_visitors(PDO $pdo): int {
+function ensure_live_visitors_table(PDO $pdo): void {
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS live_visitors (
+            visitor_key VARCHAR(64) PRIMARY KEY,
+            user_id INT NULL,
+            user_name VARCHAR(150) NULL,
+            user_email VARCHAR(190) NULL,
+            ip_address VARCHAR(45) NULL,
+            last_page VARCHAR(255) NULL,
+            last_seen INT NOT NULL,
+            INDEX idx_last_seen (last_seen)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    // Upgrade existing table if created before visitor detail columns were added
+    $existingCols = $pdo->query("SHOW COLUMNS FROM live_visitors")->fetchAll(PDO::FETCH_COLUMN);
+    $addCols = [
+        'user_id'    => 'ALTER TABLE live_visitors ADD COLUMN user_id INT NULL',
+        'user_name'  => 'ALTER TABLE live_visitors ADD COLUMN user_name VARCHAR(150) NULL',
+        'user_email' => 'ALTER TABLE live_visitors ADD COLUMN user_email VARCHAR(190) NULL',
+        'ip_address' => 'ALTER TABLE live_visitors ADD COLUMN ip_address VARCHAR(45) NULL',
+        'last_page'  => 'ALTER TABLE live_visitors ADD COLUMN last_page VARCHAR(255) NULL',
+    ];
+    foreach ($addCols as $col => $sql) {
+        if (!in_array($col, $existingCols, true)) {
+            $pdo->exec($sql);
+        }
+    }
+}
+
+function track_and_count_live_visitors(PDO $pdo, ?string $pageOverride = null): int {
     $sid = session_id();
     if ($sid === '') {
         $sid = ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? 'ua');
     }
     $visitorKey = hash('sha256', $sid);
     $now = time();
-    $cutoff = $now - LIVE_VISITOR_TTL_SECONDS;
+    $onlineCutoff = $now - LIVE_VISITOR_TTL_SECONDS;
+    $historyCutoff = $now - (7 * 24 * 60 * 60); // Keep 7 days of recent visitor history
+
+    $userId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+    $userName = $_SESSION['user_name'] ?? null;
+    $userEmail = $_SESSION['user_email'] ?? null;
+    $ipAddress = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+    $lastPage = $pageOverride ?: (string)($_SERVER['REQUEST_URI'] ?? '/');
+    $lastPage = substr($lastPage, 0, 255);
 
     try {
-        $pdo->exec("
-            CREATE TABLE IF NOT EXISTS live_visitors (
-                visitor_key VARCHAR(64) PRIMARY KEY,
-                last_seen INT NOT NULL,
-                INDEX idx_last_seen (last_seen)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-        ");
+        ensure_live_visitors_table($pdo);
 
         $upsert = $pdo->prepare("
-            INSERT INTO live_visitors (visitor_key, last_seen)
-            VALUES (?, ?)
-            ON DUPLICATE KEY UPDATE last_seen = VALUES(last_seen)
+            INSERT INTO live_visitors (visitor_key, user_id, user_name, user_email, ip_address, last_page, last_seen)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                user_id = COALESCE(VALUES(user_id), user_id),
+                user_name = COALESCE(VALUES(user_name), user_name),
+                user_email = COALESCE(VALUES(user_email), user_email),
+                ip_address = VALUES(ip_address),
+                last_page = CASE WHEN VALUES(last_page) LIKE '%/api/%' THEN last_page ELSE VALUES(last_page) END,
+                last_seen = VALUES(last_seen)
         ");
-        $upsert->execute([$visitorKey, $now]);
+        $upsert->execute([$visitorKey, $userId, $userName, $userEmail, $ipAddress, $lastPage, $now]);
 
-        // Clean up expired sessions
-        $pdo->prepare("DELETE FROM live_visitors WHERE last_seen < ?")->execute([$cutoff]);
+        // Clean up visitors older than 7 days
+        $pdo->prepare("DELETE FROM live_visitors WHERE last_seen < ?")->execute([$historyCutoff]);
 
         $countStmt = $pdo->prepare("SELECT COUNT(*) FROM live_visitors WHERE last_seen >= ?");
-        $countStmt->execute([$cutoff]);
+        $countStmt->execute([$onlineCutoff]);
         return max(1, (int)$countStmt->fetchColumn());
     } catch (PDOException $e) {
         error_log('Live visitor count error: ' . $e->getMessage());
         return 1;
+    }
+}
+
+function get_recent_visitors(PDO $pdo, int $limit = 50): array {
+    try {
+        ensure_live_visitors_table($pdo);
+        $stmt = $pdo->prepare("
+            SELECT visitor_key, user_id, user_name, user_email, ip_address, last_page, last_seen
+            FROM live_visitors
+            ORDER BY last_seen DESC
+            LIMIT ?
+        ");
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    } catch (PDOException $e) {
+        error_log('Recent visitors fetch error: ' . $e->getMessage());
+        return [];
     }
 }
 

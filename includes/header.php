@@ -81,10 +81,12 @@ if (isset($_SESSION['user_id'])) {
                     <?= htmlspecialchars($activeFestivalOffer['text']) ?>
                 </span>
             </div>
-            <div class="d-inline-flex align-items-center gap-2 fw-semibold text-nowrap flex-shrink-0" id="liveTestersBadge" data-testid="live-testers-badge">
-                <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;"></span>
-                <span id="liveTestersText" data-testid="live-testers-text"><?= htmlspecialchars(format_live_testers_text($liveVisitorCount)) ?></span>
-            </div>
+            <?php if (isset($_SESSION['user_role']) && $_SESSION['user_role'] === 'admin'): ?>
+                <div class="d-inline-flex align-items-center gap-2 fw-semibold text-nowrap flex-shrink-0" id="liveTestersBadge" data-testid="live-testers-badge">
+                    <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;"></span>
+                    <span id="liveTestersText" data-testid="live-testers-text"><?= htmlspecialchars(format_live_testers_text($liveVisitorCount)) ?></span>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
     <nav class="navbar navbar-expand-lg navbar-light py-2">

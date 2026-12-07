@@ -99,22 +99,20 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // Heartbeat every 30s to keep live tester count updated
+    // Heartbeat every 30s to keep live visitor activity updated (count shown to admins only)
     const liveEl = document.getElementById('liveTestersText');
-    if (liveEl) {
-        setInterval(async function () {
-            try {
-                const res = await fetch('api/live-visitors.php', { credentials: 'same-origin' });
-                if (!res.ok) return;
-                const data = await res.json();
-                if (data && data.success && data.text) {
-                    liveEl.textContent = data.text;
-                }
-            } catch (e) {
-                // Ignore transient network errors
+    setInterval(async function () {
+        try {
+            const res = await fetch('api/live-visitors.php', { credentials: 'same-origin' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (liveEl && data && data.success && data.text) {
+                liveEl.textContent = data.text;
             }
-        }, 30000);
-    }
+        } catch (e) {
+            // Ignore transient network errors
+        }
+    }, 30000);
 });
 </script>
 
