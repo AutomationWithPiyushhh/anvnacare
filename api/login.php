@@ -26,15 +26,37 @@ $email = trim($data['email'] ?? '');
 $password = trim($data['password'] ?? '');
 $remember = isset($data['remember']);
 
-// --- Rate Limiting: max 5 failed attempts per 10 minutes per IP ---
-$ipKey = 'login_attempts_' . md5($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-$attempts   = $_SESSION[$ipKey]['count'] ?? 0;
-$lastAttempt = $_SESSION[$ipKey]['last'] ?? 0;
+// --- Rate Limiting (DB-backed): max 5 failed attempts per 10 minutes per IP+email ---
+$rateKey = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . '|' . strtolower($email));
+$attempts = 0;
+$lastAttempt = 0;
+
+try {
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS login_attempts (
+            rate_key VARCHAR(64) PRIMARY KEY,
+            attempts INT NOT NULL DEFAULT 0,
+            last_attempt INT NOT NULL DEFAULT 0
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+    $rateStmt = $pdo->prepare("SELECT attempts, last_attempt FROM login_attempts WHERE rate_key = ?");
+    $rateStmt->execute([$rateKey]);
+    if ($row = $rateStmt->fetch()) {
+        $attempts = (int)$row['attempts'];
+        $lastAttempt = (int)$row['last_attempt'];
+    }
+} catch (PDOException $e) {
+    error_log('Rate limit lookup error: ' . $e->getMessage());
+}
 
 // Reset counter if 10 minutes have passed since last failed attempt
-if ((time() - $lastAttempt) > 600) {
+if ($lastAttempt > 0 && (time() - $lastAttempt) > 600) {
     $attempts = 0;
-    unset($_SESSION[$ipKey]);
+    try {
+        $pdo->prepare("DELETE FROM login_attempts WHERE rate_key = ?")->execute([$rateKey]);
+    } catch (PDOException $e) {
+        error_log('Rate limit cleanup error: ' . $e->getMessage());
+    }
 }
 
 if ($attempts >= 5) {
@@ -61,7 +83,7 @@ try {
 
     if ($user && password_verify($password, $user['password'])) {
         // Login success — clear any rate limit counter and regenerate session ID
-        unset($_SESSION[$ipKey]);
+        $pdo->prepare("DELETE FROM login_attempts WHERE rate_key = ?")->execute([$rateKey]);
         session_regenerate_id(true);
 
         $_SESSION['user_id'] = $user['id'];
@@ -109,13 +131,17 @@ try {
             ]
         ]);
     } else {
-        // Increment failed attempt counter
-        $_SESSION[$ipKey] = [
-            'count' => $attempts + 1,
-            'last'  => time()
-        ];
+        // Increment failed attempt counter in DB
+        $newAttempts = $attempts + 1;
+        $now = time();
+        $pdo->prepare("
+            INSERT INTO login_attempts (rate_key, attempts, last_attempt)
+            VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE attempts = VALUES(attempts), last_attempt = VALUES(last_attempt)
+        ")->execute([$rateKey, $newAttempts, $now]);
+
         http_response_code(401);
-        $remaining = 5 - ($attempts + 1);
+        $remaining = 5 - $newAttempts;
         $msg = 'Invalid email or password.';
         if ($remaining > 0) {
             $msg .= ' ' . $remaining . ' attempt(s) remaining before lockout.';
@@ -123,6 +149,7 @@ try {
         echo json_encode(['success' => false, 'message' => $msg]);
     }
 } catch (PDOException $e) {
+    error_log('Login API error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => 'Login failed due to a server error. Please try again later.']);
 }

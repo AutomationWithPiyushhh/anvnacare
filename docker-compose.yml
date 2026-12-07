@@ -1,0 +1,40 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_SECRET: local-dev-secret-change-me
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: anvnacare_db
+      DB_USER: anvnacare_usr
+      DB_PASS: localdevpass
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: anvnacare_db
+      MYSQL_USER: anvnacare_usr
+      MYSQL_PASSWORD: localdevpass
+      MYSQL_ROOT_PASSWORD: rootlocalpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/dummy_data.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootlocalpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:

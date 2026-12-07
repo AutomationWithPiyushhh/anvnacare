@@ -71,5 +71,7 @@ try {
         exit;
     }
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database Error: ' . $e->getMessage()]);
+    error_log('Admin bugs API error: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'A database error occurred. Please try again later.']);
 }

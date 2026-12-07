@@ -21,4 +21,6 @@ if ($uri === '/' || $uri === '/index') {
     return true;
 }
 
-return false;
+// Fallback to custom 404 page
+require __DIR__ . '/404.php';
+return true;

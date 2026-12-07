@@ -73,7 +73,9 @@ try {
     ")->fetchAll();
 
 } catch (PDOException $e) {
-    die("Database error: " . $e->getMessage());
+    error_log('Admin dashboard error: ' . $e->getMessage());
+    http_response_code(500);
+    die("A database error occurred. Please check server logs.");
 }
 
 // Handle Order Status Update Request
