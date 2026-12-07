@@ -21,8 +21,22 @@ try {
     $addrStmt->execute([$userId]);
     $addresses = $addrStmt->fetchAll();
 
+    // Fetch Saved Avatar
+    $avatarUrl = 'https://placehold.co/150x150/eef7f2/0a6c42?text=Patient';
+    try {
+        $avStmt = $pdo->prepare("SELECT avatar_path FROM user_avatars WHERE user_id = ?");
+        $avStmt->execute([$userId]);
+        $savedAvatar = $avStmt->fetchColumn();
+        if ($savedAvatar) {
+            $avatarUrl = $savedAvatar;
+        }
+    } catch (PDOException $e) {
+        // user_avatars table may not exist until first upload
+    }
+
 } catch (PDOException $e) {
-    die("Database error: " . $e->getMessage());
+    error_log('Profile page error: ' . $e->getMessage());
+    die("A database error occurred. Please try again later.");
 }
 ?>
 
@@ -39,7 +53,7 @@ try {
             <div class="card glass-card border-0 p-4 text-center" id="profilePicCard" data-testid="profile-pic-card">
                 <!-- Avatar placeholder -->
                 <div class="position-relative d-inline-block mx-auto mb-3" style="width: 140px; height: 140px;">
-                    <img src="https://placehold.co/150x150/eef7f2/0a6c42?text=Patient" class="img-fluid rounded-circle border border-4 border-success-subtle shadow-sm" alt="Profile Picture" id="profileAvatarImg" data-testid="profile-avatar-img" style="width: 130px; height: 130px; object-fit: cover;">
+                    <img src="<?= htmlspecialchars($avatarUrl) ?>" class="img-fluid rounded-circle border border-4 border-success-subtle shadow-sm" alt="Profile Picture" id="profileAvatarImg" data-testid="profile-avatar-img" style="width: 130px; height: 130px; object-fit: cover;">
                     <button class="btn btn-success btn-sm position-absolute bottom-0 end-0 rounded-circle d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" id="uploadTriggerBtn" data-testid="upload-trigger-btn" onclick="triggerPhotoSelect()" aria-label="Upload Photo">
                         <i class="bi bi-camera"></i>
                     </button>

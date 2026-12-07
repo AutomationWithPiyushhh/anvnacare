@@ -84,6 +84,23 @@ if ($type === 'prescription') {
     $_SESSION['uploaded_prescription'] = $relativePath;
 } else {
     $_SESSION['user_avatar'] = $relativePath;
+    try {
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS user_avatars (
+                user_id INT PRIMARY KEY,
+                avatar_path VARCHAR(255) NOT NULL,
+                updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+        $stmt = $pdo->prepare("
+            INSERT INTO user_avatars (user_id, avatar_path)
+            VALUES (?, ?)
+            ON DUPLICATE KEY UPDATE avatar_path = VALUES(avatar_path)
+        ");
+        $stmt->execute([(int)$_SESSION['user_id'], $relativePath]);
+    } catch (PDOException $e) {
+        error_log('Avatar DB save error: ' . $e->getMessage());
+    }
 }
 
 echo json_encode([

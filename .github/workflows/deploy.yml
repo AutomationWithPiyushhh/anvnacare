@@ -45,3 +45,20 @@ jobs:
             **/.env.*
             Dockerfile
             docker-compose.yml
+
+  smoke-test:
+    name: 🧪 Post-Deploy Smoke Test
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🌐 Verify live endpoints
+        run: |
+          set -e
+          for path in "/" "/medicines" "/doctors" "/login" "/api/medicines"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://anvnacare.alwaysdata.net${path}")
+            echo "${path} -> HTTP ${code}"
+            test "$code" = "200"
+          done
+          code404=$(curl -s -o /dev/null -w "%{http_code}" "https://anvnacare.alwaysdata.net/nonexistent-page-check")
+          echo "/nonexistent-page-check -> HTTP ${code404}"
+          test "$code404" = "404"

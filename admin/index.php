@@ -112,7 +112,30 @@ try {
         $medicines = $pdo->query("SELECT id, name, manufacturer, mrp, discount_price, stock FROM medicines ORDER BY id ASC LIMIT 10 OFFSET $offsetMeds")->fetchAll();
     }
 
-    // 4. Fetch Doctors
+    // 4. Fetch Products (Paginated + Search)
+    $searchProducts = trim($_GET['search_products'] ?? '');
+    $pageProducts = max(1, isset($_GET['page_products']) ? (int)$_GET['page_products'] : 1);
+    if ($searchProducts !== '') {
+        $likeProd = '%' . $searchProducts . '%';
+        $pCnt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE name LIKE ? OR brand LIKE ?");
+        $pCnt->execute([$likeProd, $likeProd]);
+        $totalProducts = (int)$pCnt->fetchColumn();
+    } else {
+        $totalProducts = (int)$pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
+    }
+    $totalPagesProducts = max(1, (int)ceil($totalProducts / 10));
+    if ($pageProducts > $totalPagesProducts) $pageProducts = $totalPagesProducts;
+    $offsetProducts = ($pageProducts - 1) * 10;
+    if ($searchProducts !== '') {
+        $likeProd = '%' . $searchProducts . '%';
+        $pStmt = $pdo->prepare("SELECT id, name, brand, mrp, discount_price, stock FROM products WHERE name LIKE ? OR brand LIKE ? ORDER BY id ASC LIMIT 10 OFFSET $offsetProducts");
+        $pStmt->execute([$likeProd, $likeProd]);
+        $products = $pStmt->fetchAll();
+    } else {
+        $products = $pdo->query("SELECT id, name, brand, mrp, discount_price, stock FROM products ORDER BY id ASC LIMIT 10 OFFSET $offsetProducts")->fetchAll();
+    }
+
+    // 5. Fetch Doctors
     $doctors = $pdo->query("SELECT id, name, specialization, experience, fee FROM doctors ORDER BY id ASC LIMIT 10")->fetchAll();
 
     // 5. Fetch Appointments (Paginated)
@@ -171,6 +194,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     } catch (PDOException $e) {
         error_log("Admin medicine stock update error: " . $e->getMessage());
         die("Error updating medicine stock. Please try again.");
+    }
+}
+
+// Handle Product Stock Update Request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_product_stock') {
+    if (!csrf_valid($_POST)) {
+        http_response_code(403);
+        die("Invalid or missing CSRF token.");
+    }
+
+    $productId = (int)($_POST['product_id'] ?? 0);
+    $newStock = (int)($_POST['stock'] ?? -1);
+
+    if ($productId <= 0 || $newStock < 0) {
+        http_response_code(400);
+        die("Invalid product stock request.");
+    }
+
+    try {
+        $stmt = $pdo->prepare("UPDATE products SET stock = ? WHERE id = ?");
+        $stmt->execute([$newStock, $productId]);
+        header("Location: index?status_updated=1#v-pills-products");
+        exit;
+    } catch (PDOException $e) {
+        error_log("Admin product stock update error: " . $e->getMessage());
+        die("Error updating product stock. Please try again.");
+    }
+}
+
+// Handle Appointment Status Update Request
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_appointment_status') {
+    if (!csrf_valid($_POST)) {
+        http_response_code(403);
+        die("Invalid or missing CSRF token.");
+    }
+
+    $appId = (int)($_POST['appointment_id'] ?? 0);
+    $newStatus = trim($_POST['status'] ?? '');
+    $allowedAppStatuses = ['Upcoming', 'Completed', 'Cancelled'];
+
+    if ($appId <= 0 || !in_array($newStatus, $allowedAppStatuses, true)) {
+        http_response_code(400);
+        die("Invalid appointment status request.");
+    }
+
+    try {
+        $stmt = $pdo->prepare("UPDATE appointments SET status = ? WHERE id = ?");
+        $stmt->execute([$newStatus, $appId]);
+        header("Location: index?status_updated=1#v-pills-apps");
+        exit;
+    } catch (PDOException $e) {
+        error_log("Admin appointment status update error: " . $e->getMessage());
+        die("Error updating appointment status. Please try again.");
     }
 }
 
@@ -276,6 +352,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 </a>
                 <a class="nav-link-admin" id="v-pills-meds-tab" data-bs-toggle="pill" href="#v-pills-meds" role="tab" aria-controls="v-pills-meds" aria-selected="false" data-testid="tab-meds">
                     <i class="bi bi-capsule"></i> Medicines Catalog
+                </a>
+                <a class="nav-link-admin" id="v-pills-products-tab" data-bs-toggle="pill" href="#v-pills-products" role="tab" aria-controls="v-pills-products" aria-selected="false" data-testid="tab-products">
+                    <i class="bi bi-bag-heart"></i> Health Store
                 </a>
                 <a class="nav-link-admin" id="v-pills-docs-tab" data-bs-toggle="pill" href="#v-pills-docs" role="tab" aria-controls="v-pills-docs" aria-selected="false" data-testid="tab-docs">
                     <i class="bi bi-person-heart"></i> Manage Doctors
@@ -478,6 +557,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     </div>
                 </div>
 
+                <!-- 3B. HEALTH STORE PRODUCTS PANEL -->
+                <div class="tab-pane fade" id="v-pills-products" role="tabpanel" aria-labelledby="v-pills-products-tab" data-testid="panel-products">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+                        <h3 class="fw-bold mb-0">Health Store Products</h3>
+                        <form method="GET" action="index#v-pills-products" class="d-flex gap-2">
+                            <input type="text" class="form-control form-control-sm" name="search_products" value="<?= htmlspecialchars($searchProducts) ?>" placeholder="Search product or brand..." data-testid="admin-products-search">
+                            <button type="submit" class="btn btn-sm btn-success">Search</button>
+                            <?php if ($searchProducts !== ''): ?>
+                                <a href="index#v-pills-products" class="btn btn-sm btn-outline-secondary">Reset</a>
+                            <?php endif; ?>
+                        </form>
+                    </div>
+                    <div class="card admin-card p-4 bg-white">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle" data-testid="admin-products-table">
+                                <thead>
+                                    <tr class="text-muted small">
+                                        <th>ID</th>
+                                        <th>Product Name</th>
+                                        <th>Brand</th>
+                                        <th>MRP</th>
+                                        <th>Discount Price</th>
+                                        <th>Stock Qty</th>
+                                        <th class="text-end">Update Stock</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($products as $p): ?>
+                                        <tr data-testid="product-row">
+                                            <td><?= $p['id'] ?></td>
+                                            <td class="fw-bold text-dark"><?= htmlspecialchars($p['name']) ?></td>
+                                            <td><?= htmlspecialchars($p['brand']) ?></td>
+                                            <td>₹<?= number_format($p['mrp'], 2) ?></td>
+                                            <td class="text-success fw-bold">₹<?= number_format($p['discount_price'], 2) ?></td>
+                                            <td class="fw-bold">
+                                                <span class="badge <?= (int)$p['stock'] > 0 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger' ?>">
+                                                    <?= (int)$p['stock'] ?>
+                                                </span>
+                                            </td>
+                                            <td class="text-end">
+                                                <form method="POST" action="index#v-pills-products" class="d-inline-flex gap-2 align-items-center">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="action" value="update_product_stock">
+                                                    <input type="hidden" name="product_id" value="<?= $p['id'] ?>">
+                                                    <input type="number" name="stock" min="0" value="<?= (int)$p['stock'] ?>" class="form-control form-control-sm" style="width: 90px;" data-testid="product-stock-input-<?= $p['id'] ?>">
+                                                    <button type="submit" class="btn btn-success btn-sm" data-testid="product-stock-save-<?= $p['id'] ?>">Save</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                        <?= render_admin_pagination('page_products', $pageProducts, $totalPagesProducts, '#v-pills-products', 'products') ?>
+                    </div>
+                </div>
+
                 <!-- 4. MANAGE DOCTORS PANEL -->
                 <div class="tab-pane fade" id="v-pills-docs" role="tabpanel" aria-labelledby="v-pills-docs-tab" data-testid="panel-docs">
                     <h3 class="fw-bold mb-4">Doctor Specialists Panel</h3>
@@ -523,6 +659,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                         <th>Date</th>
                                         <th>Time Slot</th>
                                         <th>Status</th>
+                                        <th class="text-end">Update Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -541,6 +678,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                                 if ($a['status'] === 'Cancelled') $badgeClass = 'bg-danger';
                                                 ?>
                                                 <span class="badge <?= $badgeClass ?>"><?= $a['status'] ?></span>
+                                            </td>
+                                            <td class="text-end">
+                                                <form method="POST" action="index#v-pills-apps" class="d-inline-flex gap-2 align-items-center">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="action" value="update_appointment_status">
+                                                    <input type="hidden" name="appointment_id" value="<?= $a['id'] ?>">
+                                                    <select class="form-select form-select-sm" name="status" style="width: 130px;" data-testid="app-status-dropdown-<?= $a['id'] ?>">
+                                                        <option value="Upcoming" <?= $a['status'] === 'Upcoming' ? 'selected' : '' ?>>Upcoming</option>
+                                                        <option value="Completed" <?= $a['status'] === 'Completed' ? 'selected' : '' ?>>Completed</option>
+                                                        <option value="Cancelled" <?= $a['status'] === 'Cancelled' ? 'selected' : '' ?>>Cancelled</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-success btn-sm" data-testid="app-status-save-<?= $a['id'] ?>">Update</button>
+                                                </form>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
