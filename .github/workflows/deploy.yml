@@ -33,7 +33,8 @@ jobs:
       - name: 📂 Sync files to alwaysData FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ftp.alwaysdata.com
+          server: ftp-anvnacare.alwaysdata.net
+          protocol: ftps
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /public/
