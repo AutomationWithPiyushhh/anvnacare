@@ -66,6 +66,52 @@ try {
             'message' => 'Bug report archived successfully.'
         ]);
         exit;
+    } elseif ($action === 'send_resolution_mail') {
+        $stmt = $pdo->prepare("SELECT ticket_id, user_name, user_email, subject, admin_notes, status FROM bug_reports WHERE id = ?");
+        $stmt->execute([$bugId]);
+        $bug = $stmt->fetch();
+
+        if (!$bug) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Bug report not found.']);
+            exit;
+        }
+
+        $to = trim($bug['user_email'] ?? '');
+        if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Reporter does not have a valid email address.']);
+            exit;
+        }
+
+        $ticketId = $bug['ticket_id'];
+        $userName = $bug['user_name'] ?: 'User';
+        $subject = "[ANVNA Care] Bug Report {$ticketId} Resolved - Please Check";
+        $notesLine = !empty($bug['admin_notes']) ? "\nResolution Notes:\n{$bug['admin_notes']}\n" : '';
+        $body = "Hi {$userName},\n\n"
+            . "Good news! Your bug report ({$ticketId}: \"{$bug['subject']}\") has been resolved.\n"
+            . $notesLine
+            . "\nPlease check and verify it on ANVNA Care: https://anvnacare.alwaysdata.net/my-bug-reports\n\n"
+            . "Thanks,\nANVNA Care Team";
+
+        $headers = "From: ANVNA Care <no-reply@anvnacare.alwaysdata.net>\r\n"
+            . "Reply-To: automation.with.piyush@gmail.com\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\n";
+
+        $sent = @mail($to, $subject, $body, $headers);
+        $mailtoUrl = 'mailto:' . rawurlencode($to)
+            . '?subject=' . rawurlencode($subject)
+            . '&body=' . rawurlencode($body);
+
+        echo json_encode([
+            'success' => true,
+            'sent' => $sent,
+            'mailto_url' => $mailtoUrl,
+            'message' => $sent
+                ? "Resolution email sent to {$to}!"
+                : "Server mail relay is unavailable; opening your email client for {$to}."
+        ]);
+        exit;
     } else {
         echo json_encode(['success' => false, 'message' => 'Invalid action parameter.']);
         exit;

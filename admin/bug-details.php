@@ -220,6 +220,10 @@ if (!$bug) {
                                 <i class="bi bi-check-circle-fill"></i> Save Status & Notes
                             </button>
                         </form>
+
+                        <button type="button" class="btn btn-outline-primary w-100 fw-bold py-2 mt-2 d-flex align-items-center justify-content-center gap-2" id="sendResolutionMailBtn" data-testid="send-resolution-mail-btn">
+                            <i class="bi bi-envelope-check-fill"></i> Send Resolution Mail
+                        </button>
                     </div>
 
                     <!-- Client Telemetry Card -->
@@ -293,6 +297,42 @@ document.getElementById('adminBugUpdateForm').addEventListener('submit', functio
         hideLoader();
         console.error(err);
         showToast('Failed to update ticket status.', 'danger');
+    });
+});
+
+document.getElementById('sendResolutionMailBtn').addEventListener('click', function () {
+    const btn = this;
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const formData = new FormData();
+    formData.append('action', 'send_resolution_mail');
+    formData.append('bug_id', '<?= (int)$bug['id'] ?>');
+    formData.append('csrf_token', csrfToken);
+
+    btn.disabled = true;
+    showLoader();
+
+    fetch('../api/admin-bugs.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        hideLoader();
+        btn.disabled = false;
+        if (!data.success) {
+            showToast(data.message || 'Unable to send resolution mail.', 'danger');
+            return;
+        }
+        showToast(data.message, data.sent ? 'success' : 'info');
+        if (!data.sent && data.mailto_url) {
+            window.location.href = data.mailto_url;
+        }
+    })
+    .catch(err => {
+        hideLoader();
+        btn.disabled = false;
+        console.error(err);
+        showToast('Failed to send resolution mail.', 'danger');
     });
 });
 </script>
