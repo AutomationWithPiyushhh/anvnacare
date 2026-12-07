@@ -26,6 +26,16 @@ $bug = $stmt->fetch();
 if (!$bug) {
     die("Bug report not found.");
 }
+
+// Fetch latest resolution mail log if any
+$lastMailLog = null;
+try {
+    $mailStmt = $pdo->prepare("SELECT recipient_email, sent_via, sent_at FROM bug_mail_logs WHERE bug_id = ? ORDER BY id DESC LIMIT 1");
+    $mailStmt->execute([$bugId]);
+    $lastMailLog = $mailStmt->fetch() ?: null;
+} catch (PDOException $e) {
+    // Table created on first mail send
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -224,6 +234,17 @@ if (!$bug) {
                         <button type="button" class="btn btn-outline-primary w-100 fw-bold py-2 mt-2 d-flex align-items-center justify-content-center gap-2" id="sendResolutionMailBtn" data-testid="send-resolution-mail-btn">
                             <i class="bi bi-envelope-check-fill"></i> Send Resolution Mail
                         </button>
+
+                        <div id="mailSentStatusBox" class="mt-2 <?= $lastMailLog ? '' : 'd-none' ?>" data-testid="mail-sent-status-box">
+                            <div class="alert alert-success py-2 px-3 small mb-0 d-flex align-items-center gap-2">
+                                <i class="bi bi-check2-all fs-5"></i>
+                                <span id="mailSentStatusText">
+                                    <?php if ($lastMailLog): ?>
+                                        Mail sent to <strong><?= htmlspecialchars($lastMailLog['recipient_email']) ?></strong> on <?= date('d M Y, h:i A', strtotime($lastMailLog['sent_at'])) ?>
+                                    <?php endif; ?>
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Client Telemetry Card -->
@@ -324,7 +345,14 @@ document.getElementById('sendResolutionMailBtn').addEventListener('click', funct
             return;
         }
         showToast(data.message, data.sent ? 'success' : 'info');
-        if (!data.sent && data.mailto_url) {
+        if (data.sent) {
+            const box = document.getElementById('mailSentStatusBox');
+            const textEl = document.getElementById('mailSentStatusText');
+            if (box && textEl) {
+                textEl.textContent = data.message;
+                box.classList.remove('d-none');
+            }
+        } else if (data.mailto_url) {
             window.location.href = data.mailto_url;
         }
     })

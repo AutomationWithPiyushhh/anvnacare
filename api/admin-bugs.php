@@ -13,6 +13,7 @@ header('Content-Type: application/json');
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/mailer.php';
 
 // Security Check: Restrict to Admins only
 if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
@@ -94,11 +95,33 @@ try {
             . "\nPlease check and verify it on ANVNA Care: https://anvnacare.alwaysdata.net/my-bug-reports\n\n"
             . "Thanks,\nANVNA Care Team";
 
-        $headers = "From: ANVNA Care <no-reply@anvnacare.alwaysdata.net>\r\n"
-            . "Reply-To: automation.with.piyush@gmail.com\r\n"
-            . "Content-Type: text/plain; charset=UTF-8\r\n";
+        $smtpResult = send_smtp_mail($to, $subject, $body, 'automation.with.piyush@gmail.com');
+        $sent = $smtpResult['sent'];
+        $sentVia = $smtpResult['via'];
 
-        $sent = @mail($to, $subject, $body, $headers);
+        if (!$sent && $sentVia === 'none') {
+            $headers = "From: ANVNA Care <no-reply@anvnacare.alwaysdata.net>\r\n"
+                . "Reply-To: automation.with.piyush@gmail.com\r\n"
+                . "Content-Type: text/plain; charset=UTF-8\r\n";
+            $sent = @mail($to, $subject, $body, $headers);
+            $sentVia = $sent ? 'server_mail' : 'none';
+        }
+
+        if ($sent) {
+            $pdo->exec("
+                CREATE TABLE IF NOT EXISTS bug_mail_logs (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    bug_id INT NOT NULL,
+                    recipient_email VARCHAR(190) NOT NULL,
+                    sent_via VARCHAR(50) NOT NULL,
+                    sent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_bug_id (bug_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+            ");
+            $logStmt = $pdo->prepare("INSERT INTO bug_mail_logs (bug_id, recipient_email, sent_via) VALUES (?, ?, ?)");
+            $logStmt->execute([$bugId, $to, $sentVia]);
+        }
+
         $mailtoUrl = 'mailto:' . rawurlencode($to)
             . '?subject=' . rawurlencode($subject)
             . '&body=' . rawurlencode($body);
@@ -106,10 +129,11 @@ try {
         echo json_encode([
             'success' => true,
             'sent' => $sent,
+            'sent_via' => $sentVia,
             'mailto_url' => $mailtoUrl,
             'message' => $sent
-                ? "Resolution email sent to {$to}!"
-                : "Server mail relay is unavailable; opening your email client for {$to}."
+                ? "Resolution email sent to {$to} via " . ($sentVia === 'gmail_smtp' ? 'Gmail SMTP' : 'Server Mail') . "!"
+                : "Email could not be sent automatically (" . ($smtpResult['error'] ?: 'mail relay unavailable') . "); opening your email client."
         ]);
         exit;
     } else {
