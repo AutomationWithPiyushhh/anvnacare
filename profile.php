@@ -363,17 +363,36 @@ document.getElementById('profilePasswordForm').addEventListener('submit', functi
 
 // Delete Saved Address
 function deleteAddress(addrId) {
-    if (confirm("Are you sure you want to delete this saved address?")) {
-        showLoader();
-        
-        // Simulating address deletion via a mock POST request
-        setTimeout(() => {
-            hideLoader();
-            showToast('Address deleted successfully.', 'success');
-            const row = document.getElementById(`addr-row-${addrId}`);
-            if (row) row.remove();
-        }, 800);
+    if (!confirm("Are you sure you want to delete this saved address?")) {
+        return;
     }
+
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    showLoader();
+
+    fetch('api/address.php', {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': csrfToken
+        },
+        body: JSON.stringify({ address_id: addrId })
+    })
+    .then(res => res.json().then(data => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+        hideLoader();
+        if (!ok || !data.success) {
+            showToast(data.message || 'Unable to delete address.', 'danger');
+            return;
+        }
+        showToast(data.message || 'Address deleted successfully.', 'success');
+        const row = document.getElementById(`addr-row-${addrId}`);
+        if (row) row.remove();
+    })
+    .catch(() => {
+        hideLoader();
+        showToast('Network error while deleting address.', 'danger');
+    });
 }
 </script>
 

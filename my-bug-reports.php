@@ -117,67 +117,6 @@ require_once __DIR__ . '/includes/header.php';
                                     <button type="button" class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#bugModal<?= $bug['id'] ?>" data-testid="view-bug-btn-<?= $bug['id'] ?>">
                                         <i class="bi bi-eye"></i> Details
                                     </button>
-
-                                    <!-- Bug Details Modal -->
-                                    <div class="modal fade text-start" id="bugModal<?= $bug['id'] ?>" tabindex="-1" aria-labelledby="bugModalLabel<?= $bug['id'] ?>" aria-hidden="true" data-testid="bug-modal-<?= $bug['id'] ?>">
-                                        <div class="modal-dialog modal-lg modal-dialog-centered">
-                                            <div class="modal-content glass-card border-0 shadow">
-                                                <div class="modal-header border-bottom">
-                                                    <h5 class="modal-title fw-bold text-success d-flex align-items-center gap-2" id="bugModalLabel<?= $bug['id'] ?>">
-                                                        <i class="bi bi-ticket-perforated"></i> Ticket <?= htmlspecialchars($bug['ticket_id']) ?>
-                                                    </h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <div class="row g-3 mb-3">
-                                                        <div class="col-md-6">
-                                                            <strong class="d-block text-muted small text-uppercase">Subject</strong>
-                                                            <span class="fs-6 text-dark fw-bold"><?= htmlspecialchars($bug['subject']) ?></span>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <strong class="d-block text-muted small text-uppercase">Module</strong>
-                                                            <span class="badge bg-light text-dark border"><?= htmlspecialchars($bug['module']) ?></span>
-                                                        </div>
-                                                        <div class="col-md-3">
-                                                            <strong class="d-block text-muted small text-uppercase">Status</strong>
-                                                            <span class="badge <?= $statusClass ?>"><?= htmlspecialchars($bug['status']) ?></span>
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="mb-3 p-3 bg-light rounded-3 border">
-                                                        <strong class="d-block text-dark small text-uppercase mb-1">Issue Description</strong>
-                                                        <p class="mb-0 text-secondary" style="white-space: pre-line;"><?= htmlspecialchars($bug['description']) ?></p>
-                                                    </div>
-
-                                                    <?php if (!empty($bug['steps_to_reproduce'])): ?>
-                                                        <div class="mb-3">
-                                                            <strong class="d-block text-dark small text-uppercase mb-1">Steps to Reproduce</strong>
-                                                            <p class="mb-0 text-secondary small" style="white-space: pre-line;"><?= htmlspecialchars($bug['steps_to_reproduce']) ?></p>
-                                                        </div>
-                                                    <?php endif; ?>
-
-                                                    <?php if (!empty($bug['admin_notes'])): ?>
-                                                        <div class="mb-3 p-3 bg-warning-subtle border border-warning rounded-3">
-                                                            <strong class="d-block text-dark small text-uppercase mb-1"><i class="bi bi-chat-left-text-fill text-warning me-1"></i> Technical Support Notes</strong>
-                                                            <p class="mb-0 text-dark small" style="white-space: pre-line;"><?= htmlspecialchars($bug['admin_notes']) ?></p>
-                                                        </div>
-                                                    <?php endif; ?>
-
-                                                    <?php if (!empty($bug['screenshot_path'])): ?>
-                                                        <div class="mb-3">
-                                                            <strong class="d-block text-dark small text-uppercase mb-2">Attached Screenshot</strong>
-                                                            <a href="<?= htmlspecialchars($bug['screenshot_path']) ?>" target="_blank">
-                                                                <img src="<?= htmlspecialchars($bug['screenshot_path']) ?>" alt="Screenshot" class="img-fluid rounded border shadow-sm" style="max-height: 250px;">
-                                                            </a>
-                                                        </div>
-                                                    <?php endif; ?>
-                                                </div>
-                                                <div class="modal-footer border-top">
-                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -185,6 +124,77 @@ require_once __DIR__ . '/includes/header.php';
                 </table>
             </div>
         </div>
+
+        <!-- Bug Details Modals (rendered outside table-responsive to prevent backdrop freeze) -->
+        <?php foreach ($bugs as $bug): ?>
+            <?php
+            $statusClass = 'bg-secondary';
+            if ($bug['status'] === 'Open') $statusClass = 'bg-warning text-dark';
+            elseif ($bug['status'] === 'In Progress') $statusClass = 'bg-primary';
+            elseif ($bug['status'] === 'Resolved') $statusClass = 'bg-success';
+            elseif ($bug['status'] === 'Closed') $statusClass = 'bg-dark';
+            elseif ($bug['status'] === 'Archived') $statusClass = 'bg-secondary';
+            ?>
+            <div class="modal fade text-start" id="bugModal<?= $bug['id'] ?>" tabindex="-1" aria-labelledby="bugModalLabel<?= $bug['id'] ?>" aria-hidden="true" data-testid="bug-modal-<?= $bug['id'] ?>">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content glass-card border-0 shadow">
+                        <div class="modal-header border-bottom">
+                            <h5 class="modal-title fw-bold text-success d-flex align-items-center gap-2" id="bugModalLabel<?= $bug['id'] ?>">
+                                <i class="bi bi-ticket-perforated"></i> Ticket <?= htmlspecialchars($bug['ticket_id']) ?>
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <strong class="d-block text-muted small text-uppercase">Subject</strong>
+                                    <span class="fs-6 text-dark fw-bold"><?= htmlspecialchars($bug['subject']) ?></span>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong class="d-block text-muted small text-uppercase">Module</strong>
+                                    <span class="badge bg-light text-dark border"><?= htmlspecialchars($bug['module']) ?></span>
+                                </div>
+                                <div class="col-md-3">
+                                    <strong class="d-block text-muted small text-uppercase">Status</strong>
+                                    <span class="badge <?= $statusClass ?>"><?= htmlspecialchars($bug['status']) ?></span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3 p-3 bg-light rounded-3 border">
+                                <strong class="d-block text-dark small text-uppercase mb-1">Issue Description</strong>
+                                <p class="mb-0 text-secondary" style="white-space: pre-line;"><?= htmlspecialchars($bug['description']) ?></p>
+                            </div>
+
+                            <?php if (!empty($bug['steps_to_reproduce'])): ?>
+                                <div class="mb-3">
+                                    <strong class="d-block text-dark small text-uppercase mb-1">Steps to Reproduce</strong>
+                                    <p class="mb-0 text-secondary small" style="white-space: pre-line;"><?= htmlspecialchars($bug['steps_to_reproduce']) ?></p>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (!empty($bug['admin_notes'])): ?>
+                                <div class="mb-3 p-3 bg-warning-subtle border border-warning rounded-3">
+                                    <strong class="d-block text-dark small text-uppercase mb-1"><i class="bi bi-chat-left-text-fill text-warning me-1"></i> Technical Support Notes</strong>
+                                    <p class="mb-0 text-dark small" style="white-space: pre-line;"><?= htmlspecialchars($bug['admin_notes']) ?></p>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (!empty($bug['screenshot_path'])): ?>
+                                <div class="mb-3">
+                                    <strong class="d-block text-dark small text-uppercase mb-2">Attached Screenshot</strong>
+                                    <a href="<?= htmlspecialchars($bug['screenshot_path']) ?>" target="_blank">
+                                        <img src="<?= htmlspecialchars($bug['screenshot_path']) ?>" alt="Screenshot" class="img-fluid rounded border shadow-sm" style="max-height: 250px;">
+                                    </a>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="modal-footer border-top">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        <?php endforeach; ?>
     <?php endif; ?>
 </div>
 

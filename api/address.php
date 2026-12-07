@@ -120,8 +120,17 @@ try {
             exit;
         }
 
-        $delStmt = $pdo->prepare("DELETE FROM addresses WHERE id = ? AND user_id = ?");
-        $delStmt->execute([$addressId, $userId]);
+        try {
+            $delStmt = $pdo->prepare("DELETE FROM addresses WHERE id = ? AND user_id = ?");
+            $delStmt->execute([$addressId, $userId]);
+        } catch (PDOException $fkEx) {
+            if ((string)$fkEx->getCode() === '23000') {
+                http_response_code(409);
+                echo json_encode(['success' => false, 'message' => 'This address is linked to an existing order and cannot be deleted.']);
+                exit;
+            }
+            throw $fkEx;
+        }
 
         echo json_encode(['success' => true, 'message' => 'Address deleted successfully.']);
         exit;

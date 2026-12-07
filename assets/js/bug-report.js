@@ -163,6 +163,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             const formData = new FormData(bugForm);
+            const submitBtn = bugForm.querySelector('button[type="submit"]');
+            if (submitBtn) submitBtn.disabled = true;
 
             showLoader();
 
@@ -176,6 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(response => response.json())
             .then(data => {
                 hideLoader();
+                if (submitBtn) submitBtn.disabled = false;
                 if (data.success) {
                     showToast(data.message, 'success');
                     bugForm.reset();
@@ -195,6 +198,7 @@ document.addEventListener('DOMContentLoaded', function () {
             })
             .catch(err => {
                 hideLoader();
+                if (submitBtn) submitBtn.disabled = false;
                 console.error('Bug report submission error:', err);
                 showToast('Connection error. Could not submit report.', 'danger');
             });
