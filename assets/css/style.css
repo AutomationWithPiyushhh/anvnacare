@@ -32,7 +32,7 @@ body {
     color: var(--neutral-dark);
     background-color: #fbfdfc;
     overflow-x: hidden;
-    padding-top: 76px; /* Space for fixed header */
+    padding-top: 112px; /* Space for fixed header + announcement bar */
 }
 
 h1, h2, h3, h4, h5, h6 {

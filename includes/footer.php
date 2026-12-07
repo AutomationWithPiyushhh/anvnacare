@@ -97,6 +97,39 @@
 <!-- Bug Reporting Client JavaScript -->
 <script src="assets/js/bug-report.js"></script>
 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Rotate festival offers in the top announcement bar
+    const offers = <?= json_encode(function_exists('get_festival_offers') ? array_column(get_festival_offers(), 'text') : []) ?>;
+    const offerEl = document.getElementById('festivalOfferText');
+    if (offerEl && Array.isArray(offers) && offers.length > 1) {
+        let idx = Math.floor(Math.random() * offers.length);
+        offerEl.textContent = offers[idx];
+        setInterval(function () {
+            idx = (idx + 1) % offers.length;
+            offerEl.textContent = offers[idx];
+        }, 7000);
+    }
+
+    // 2. Heartbeat every 30s to keep live tester count updated
+    const liveEl = document.getElementById('liveTestersText');
+    if (liveEl) {
+        setInterval(async function () {
+            try {
+                const res = await fetch('api/live-visitors.php', { credentials: 'same-origin' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (data && data.success && data.text) {
+                    liveEl.textContent = data.text;
+                }
+            } catch (e) {
+                // Ignore transient network errors
+            }
+        }, 30000);
+    }
+});
+</script>
+
 <?php if (isset($pdo) && function_exists('should_show_restock_notice') && should_show_restock_notice($pdo, isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null)): ?>
 <!-- One-Time Medicine Restock Announcement Modal -->
 <div class="modal fade" id="restockNoticeModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="restockNoticeTitle" aria-hidden="true" data-testid="restock-notice-modal">
