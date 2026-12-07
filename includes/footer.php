@@ -129,25 +129,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Dark Mode Toggle
-    const themeBtn = document.getElementById('themeToggleBtn');
-    const themeIcon = document.getElementById('themeToggleIcon');
-    function syncThemeIcon(theme) {
-        if (!themeIcon) return;
-        themeIcon.className = theme === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill';
-    }
-    syncThemeIcon(document.documentElement.getAttribute('data-bs-theme') || 'light');
-    if (themeBtn) {
-        themeBtn.addEventListener('click', function () {
-            const current = document.documentElement.getAttribute('data-bs-theme') || 'light';
-            const next = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-bs-theme', next);
-            localStorage.setItem('anvna_theme', next);
-            syncThemeIcon(next);
-        });
-    }
-
-    // 2. Click-to-Copy Festival Coupon
+    // 1. Click-to-Copy Festival Coupon
     const copyCouponBtn = document.getElementById('copyFestivalCouponBtn');
     if (copyCouponBtn) {
         copyCouponBtn.addEventListener('click', async function () {
