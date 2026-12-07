@@ -27,7 +27,9 @@ require_once 'includes/header.php';
                 </div>
                 <?php
                 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reset_database') {
-                    if (csrf_verify($_POST['csrf_token'] ?? '')) {
+                    if (!isset($_SESSION['user_id']) || ($_SESSION['user_role'] ?? '') !== 'admin') {
+                        echo '<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-shield-lock-fill me-2"></i> Admin login is required to reset the database.</div>';
+                    } elseif (csrf_valid($_POST)) {
                         try {
                             $sqlFile = __DIR__ . '/database/dummy_data.sql';
                             if (file_exists($sqlFile)) {
@@ -44,7 +46,7 @@ require_once 'includes/header.php';
                                 echo '<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> SQL file not found at path: ' . htmlspecialchars($sqlFile) . '</div>';
                             }
                         } catch (PDOException $ex) {
-                            echo '<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> Database Reset Error: ' . htmlspecialchars($ex->getMessage()) . '</div>';
+                            echo '<div class="alert alert-danger mt-3 mb-0" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i> Database Reset Error: Please check server logs.</div>';
                         }
                     } else {
                         echo '<div class="alert alert-danger mt-3 mb-0" role="alert">CSRF Token Verification Failed.</div>';

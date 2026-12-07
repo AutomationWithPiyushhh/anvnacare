@@ -2,6 +2,8 @@
 // API - Login Endpoint
 header('Content-Type: application/json');
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/csrf.php';
+require_once __DIR__ . '/../includes/remember.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -17,6 +19,8 @@ if (!empty($raw_input)) {
     }
 }
 $data = array_merge($_POST, $data);
+
+csrf_protect($data);
 
 $email = trim($data['email'] ?? '');
 $password = trim($data['password'] ?? '');
@@ -56,8 +60,9 @@ try {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
-        // Login success — clear any rate limit counter
+        // Login success — clear any rate limit counter and regenerate session ID
         unset($_SESSION[$ipKey]);
+        session_regenerate_id(true);
 
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['name'];
@@ -86,12 +91,11 @@ try {
             unset($_SESSION['guest_cart']);
         }
 
-        // Handle "Remember Me" Cookie (30 days)
+        // Handle "Remember Me" Cookie (30 days, HMAC-signed + HttpOnly)
         if ($remember) {
-            setcookie('remember_user', $user['email'], time() + (30 * 24 * 60 * 60), "/");
+            set_remember_cookie($user);
         } else {
-            // Delete cookie if unchecked
-            setcookie('remember_user', '', time() - 3600, "/");
+            clear_remember_cookie();
         }
 
         echo json_encode([

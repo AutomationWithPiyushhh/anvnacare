@@ -1,4 +1,5 @@
 <?php
+http_response_code(500);
 require_once 'includes/header.php';
 ?>
 

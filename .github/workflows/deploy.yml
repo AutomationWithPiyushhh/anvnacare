@@ -7,8 +7,24 @@ on:
       - master
 
 jobs:
+  lint:
+    name: 🔍 PHP Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🚚 Get latest code
+        uses: actions/checkout@v4
+
+      - name: 🐘 Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: ✅ Lint all PHP files
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
   deploy:
     name: 🎉 Deploy to alwaysData
+    needs: lint
     runs-on: ubuntu-latest
     steps:
       - name: 🚚 Get latest code
@@ -21,3 +37,8 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /public/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.env
+            **/.env.*

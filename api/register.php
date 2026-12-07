@@ -2,6 +2,7 @@
 // API - Register Endpoint
 header('Content-Type: application/json');
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/csrf.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -16,6 +17,8 @@ if (!empty($raw_input)) {
     }
 }
 $data = array_merge($_POST, $data);
+
+csrf_protect($data);
 
 $name = trim($data['name'] ?? '');
 $email = trim($data['email'] ?? '');
@@ -65,6 +68,7 @@ try {
     $userId = $pdo->lastInsertId();
 
     // Auto-login after registration
+    session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
     $_SESSION['user_name'] = $name;
     $_SESSION['user_email'] = $email;

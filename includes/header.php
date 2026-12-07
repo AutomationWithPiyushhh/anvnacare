@@ -4,18 +4,19 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/remember.php';
 
 // Check "Remember Me" Cookie if user is not logged in
 if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_user'])) {
-    $email = $_COOKIE['remember_user'];
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->execute([$email]);
-    $user = $stmt->fetch();
+    $user = verify_remember_cookie($pdo);
     if ($user) {
+        session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['user_email'] = $user['email'];
         $_SESSION['user_role'] = $user['role'];
+    } else {
+        clear_remember_cookie();
     }
 }
 

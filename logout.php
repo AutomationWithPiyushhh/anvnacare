@@ -1,5 +1,6 @@
 <?php
 // Logout Script
+require_once __DIR__ . '/includes/remember.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -17,7 +18,7 @@ if (ini_get("session.use_cookies")) {
 }
 
 // Clear "Remember Me" Cookie
-setcookie('remember_user', '', time() - 3600, "/");
+clear_remember_cookie();
 
 // Destroy Session
 session_destroy();

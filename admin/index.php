@@ -10,6 +10,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
 }
 
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../includes/csrf.php';
 
 try {
     // 1. Gather Metrics
@@ -77,16 +78,28 @@ try {
 
 // Handle Order Status Update Request
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_order_status') {
+    if (!csrf_valid($_POST)) {
+        http_response_code(403);
+        die("Invalid or missing CSRF token.");
+    }
+
     $orderId = (int)$_POST['order_id'];
-    $newStatus = $_POST['status'];
-    
+    $newStatus = trim($_POST['status'] ?? '');
+    $allowedStatuses = ['Placed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+
+    if ($orderId <= 0 || !in_array($newStatus, $allowedStatuses, true)) {
+        http_response_code(400);
+        die("Invalid order status request.");
+    }
+
     try {
         $stmt = $pdo->prepare("UPDATE orders SET order_status = ? WHERE id = ?");
         $stmt->execute([$newStatus, $orderId]);
         header("Location: index?status_updated=1");
         exit;
     } catch (PDOException $e) {
-        die("Error updating status: " . $e->getMessage());
+        error_log("Admin order status update error: " . $e->getMessage());
+        die("Error updating status. Please try again.");
     }
 }
 ?>
@@ -474,6 +487,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                             </td>
                                             <td class="text-end">
                                                 <form method="POST" action="index" class="d-inline-flex gap-2 align-items-center">
+                                                    <?= csrf_field() ?>
                                                     <input type="hidden" name="action" value="update_order_status">
                                                     <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
                                                     <select class="form-select form-select-sm" name="status" data-testid="update-status-dropdown-<?= $order['id'] ?>" style="width: 130px;">
