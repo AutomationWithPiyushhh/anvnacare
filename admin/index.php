@@ -117,7 +117,7 @@ try {
     $pageProducts = max(1, isset($_GET['page_products']) ? (int)$_GET['page_products'] : 1);
     if ($searchProducts !== '') {
         $likeProd = '%' . $searchProducts . '%';
-        $pCnt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE name LIKE ? OR brand LIKE ?");
+        $pCnt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE name LIKE ? OR category LIKE ?");
         $pCnt->execute([$likeProd, $likeProd]);
         $totalProducts = (int)$pCnt->fetchColumn();
     } else {
@@ -128,11 +128,11 @@ try {
     $offsetProducts = ($pageProducts - 1) * 10;
     if ($searchProducts !== '') {
         $likeProd = '%' . $searchProducts . '%';
-        $pStmt = $pdo->prepare("SELECT id, name, brand, mrp, discount_price, stock FROM products WHERE name LIKE ? OR brand LIKE ? ORDER BY id ASC LIMIT 10 OFFSET $offsetProducts");
+        $pStmt = $pdo->prepare("SELECT id, name, category, mrp, discount_price, stock FROM products WHERE name LIKE ? OR category LIKE ? ORDER BY id ASC LIMIT 10 OFFSET $offsetProducts");
         $pStmt->execute([$likeProd, $likeProd]);
         $products = $pStmt->fetchAll();
     } else {
-        $products = $pdo->query("SELECT id, name, brand, mrp, discount_price, stock FROM products ORDER BY id ASC LIMIT 10 OFFSET $offsetProducts")->fetchAll();
+        $products = $pdo->query("SELECT id, name, category, mrp, discount_price, stock FROM products ORDER BY id ASC LIMIT 10 OFFSET $offsetProducts")->fetchAll();
     }
 
     // 5. Fetch Doctors
@@ -562,7 +562,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                         <h3 class="fw-bold mb-0">Health Store Products</h3>
                         <form method="GET" action="index#v-pills-products" class="d-flex gap-2">
-                            <input type="text" class="form-control form-control-sm" name="search_products" value="<?= htmlspecialchars($searchProducts) ?>" placeholder="Search product or brand..." data-testid="admin-products-search">
+                            <input type="text" class="form-control form-control-sm" name="search_products" value="<?= htmlspecialchars($searchProducts) ?>" placeholder="Search product or category..." data-testid="admin-products-search">
                             <button type="submit" class="btn btn-sm btn-success">Search</button>
                             <?php if ($searchProducts !== ''): ?>
                                 <a href="index#v-pills-products" class="btn btn-sm btn-outline-secondary">Reset</a>
@@ -576,7 +576,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                     <tr class="text-muted small">
                                         <th>ID</th>
                                         <th>Product Name</th>
-                                        <th>Brand</th>
+                                        <th>Category</th>
                                         <th>MRP</th>
                                         <th>Discount Price</th>
                                         <th>Stock Qty</th>
@@ -588,7 +588,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                                         <tr data-testid="product-row">
                                             <td><?= $p['id'] ?></td>
                                             <td class="fw-bold text-dark"><?= htmlspecialchars($p['name']) ?></td>
-                                            <td><?= htmlspecialchars($p['brand']) ?></td>
+                                            <td><?= htmlspecialchars($p['category']) ?></td>
                                             <td>₹<?= number_format($p['mrp'], 2) ?></td>
                                             <td class="text-success fw-bold">₹<?= number_format($p['discount_price'], 2) ?></td>
                                             <td class="fw-bold">
