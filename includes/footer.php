@@ -99,19 +99,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Rotate festival offers in the top announcement bar
-    const offers = <?= json_encode(function_exists('get_festival_offers') ? array_column(get_festival_offers(), 'text') : []) ?>;
-    const offerEl = document.getElementById('festivalOfferText');
-    if (offerEl && Array.isArray(offers) && offers.length > 1) {
-        let idx = Math.floor(Math.random() * offers.length);
-        offerEl.textContent = offers[idx];
-        setInterval(function () {
-            idx = (idx + 1) % offers.length;
-            offerEl.textContent = offers[idx];
-        }, 7000);
-    }
-
-    // 2. Heartbeat every 30s to keep live tester count updated
+    // Heartbeat every 30s to keep live tester count updated
     const liveEl = document.getElementById('liveTestersText');
     if (liveEl) {
         setInterval(async function () {

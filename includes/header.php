@@ -28,7 +28,7 @@ ensure_restock_migration($pdo);
 ensure_festival_coupons($pdo);
 // Track & count live active visitors
 $liveVisitorCount = track_and_count_live_visitors($pdo);
-$festivalOffers = get_festival_offers();
+$activeFestivalOffer = get_upcoming_festival_offer();
 
 // Calculate Cart Item Count
 $cartCount = 0;
@@ -75,11 +75,13 @@ if (isset($_SESSION['user_id'])) {
 <header class="fixed-top glass-nav" id="headerNav" data-testid="header-nav">
     <!-- Top Festival Offer & Live Tester Counter Bar -->
     <div class="bg-success text-white py-1 px-3 small" id="topAnnouncementBar" data-testid="top-announcement-bar" style="background: linear-gradient(90deg, #064e3b, #0a6c42) !important; font-size: 0.82rem;">
-        <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-1">
-            <div class="text-center text-md-start fw-medium" id="festivalOfferText" data-testid="festival-offer-text">
-                <?= htmlspecialchars($festivalOffers[0]['text']) ?>
+        <div class="container d-flex align-items-center justify-content-between gap-3">
+            <div class="anvna-marquee-wrap fw-medium" id="festivalOfferMarquee" data-testid="festival-offer-marquee">
+                <span class="anvna-marquee-track" id="festivalOfferText" data-testid="festival-offer-text">
+                    <?= htmlspecialchars($activeFestivalOffer['text']) ?>
+                </span>
             </div>
-            <div class="d-inline-flex align-items-center gap-2 fw-semibold text-nowrap" id="liveTestersBadge" data-testid="live-testers-badge">
+            <div class="d-inline-flex align-items-center gap-2 fw-semibold text-nowrap flex-shrink-0" id="liveTestersBadge" data-testid="live-testers-badge">
                 <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 6px #4ade80;"></span>
                 <span id="liveTestersText" data-testid="live-testers-text"><?= htmlspecialchars(format_live_testers_text($liveVisitorCount)) ?></span>
             </div>

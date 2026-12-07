@@ -1,6 +1,6 @@
 <?php
 /**
- * ANVNA Care — Live Visitor Counter & Festival Offer Announcement Helpers
+ * ANVNA Care — Live Visitor Counter & Date-Aware Festival Offer Helpers
  */
 
 const LIVE_VISITOR_TTL_SECONDS = 180; // 3 minutes active window
@@ -12,111 +12,152 @@ function get_festival_offers(): array {
             'name' => 'Makar Sankranti',
             'code' => 'SANKRANTI20',
             'discount' => 20,
+            'dates' => ['2026-01-14', '2027-01-14', '2028-01-15'],
             'text' => '🪁 Celebrate the joy of Makar Sankranti! Flat 20% OFF on Medicines & Lab Tests — Use code SANKRANTI20',
         ],
         [
             'name' => 'Maha Shivratri',
             'code' => 'SHIVRATRI15',
             'discount' => 15,
+            'dates' => ['2026-02-15', '2027-03-06', '2028-02-23'],
             'text' => '❤️ Blessed Maha Shivratri! Flat 15% OFF on Medicines & Lab Tests — Use code SHIVRATRI15',
         ],
         [
             'name' => 'Holi',
             'code' => 'HOLI20',
             'discount' => 20,
+            'dates' => ['2026-03-04', '2027-03-22', '2028-03-11'],
             'text' => '🎨 Add colours to your celebrations, not healthcare expenses! Flat 20% OFF on Medicines & Lab Tests — Use code HOLI20',
         ],
         [
             'name' => 'Ram Navami',
             'code' => 'RAMNAVAMI15',
             'discount' => 15,
+            'dates' => ['2026-03-26', '2027-04-15', '2028-04-03'],
             'text' => '🚩 Celebrate Ram Navami with good health! Flat 15% OFF on Medicines & Lab Tests — Use code RAMNAVAMI15',
         ],
         [
             'name' => 'Hanuman Jayanti',
             'code' => 'HANUMAN15',
             'discount' => 15,
+            'dates' => ['2026-04-02', '2027-04-21', '2028-04-09'],
             'text' => '🐒 Wishing you strength & wellness this Hanuman Jayanti! Flat 15% OFF on Medicines & Lab Tests — Use code HANUMAN15',
         ],
         [
             'name' => 'Akshaya Tritiya',
             'code' => 'AKSHAYA20',
             'discount' => 20,
+            'dates' => ['2026-04-19', '2027-05-08', '2028-04-27'],
             'text' => '🌸 Endless wellness this Akshaya Tritiya! Flat 20% OFF on Medicines & Lab Tests — Use code AKSHAYA20',
         ],
         [
             'name' => 'Rath Yatra',
             'code' => 'RATHYATRA15',
             'discount' => 15,
+            'dates' => ['2026-07-16', '2027-07-05', '2028-06-23'],
             'text' => '🛕 Joyous Rath Yatra Savings! Flat 15% OFF on Medicines & Lab Tests — Use code RATHYATRA15',
         ],
         [
             'name' => 'Guru Purnima',
             'code' => 'GURUPURNIMA15',
             'discount' => 15,
+            'dates' => ['2026-07-29', '2027-07-18', '2028-07-06'],
             'text' => '🙏 Gratitude & Care this Guru Purnima! Flat 15% OFF on Medicines & Lab Tests — Use code GURUPURNIMA15',
         ],
         [
             'name' => 'Raksha Bandhan',
             'code' => 'RAKHI20',
             'discount' => 20,
+            'dates' => ['2026-08-28', '2027-08-17', '2028-08-05'],
             'text' => '🪢 Gift your loved ones the care they deserve! Flat 20% OFF on Medicines & Lab Tests — Use code RAKHI20',
         ],
         [
             'name' => 'Janmashtami',
             'code' => 'JANMASHTAMI20',
             'discount' => 20,
+            'dates' => ['2026-09-04', '2027-08-25', '2028-08-13'],
             'text' => '🦚 Celebrate the birth of Lord Krishna with healthy beginnings! Flat 20% OFF on Medicines & Lab Tests — Use code JANMASHTAMI20',
         ],
         [
             'name' => 'Ganesh Chaturthi',
             'code' => 'GANESHFEST20',
             'discount' => 20,
+            'dates' => ['2026-09-14', '2027-09-04', '2028-08-23'],
             'text' => '🐘 Ganesh Chaturthi Special! Flat 20% OFF on Medicines & Lab Tests — Use code GANESHFEST20',
         ],
         [
             'name' => 'Navratri',
             'code' => 'NAVRATRI20',
             'discount' => 20,
+            'dates' => ['2026-10-11', '2027-10-01', '2028-09-19'],
             'text' => '🌺 Nine Nights of Celebration, Nine Days of Care! Flat 20% OFF on Medicines & Lab Tests — Use code NAVRATRI20',
         ],
         [
             'name' => 'Dussehra',
             'code' => 'DUSSEHRA20',
             'discount' => 20,
+            'dates' => ['2026-10-20', '2027-10-10', '2028-09-28'],
             'text' => '🏹 Celebrate Victory & Vitality this Dussehra! Flat 20% OFF on Medicines & Lab Tests — Use code DUSSEHRA20',
         ],
         [
             'name' => 'Karwa Chauth',
             'code' => 'KARWACHAUTH15',
             'discount' => 15,
+            'dates' => ['2026-10-29', '2027-10-18', '2028-10-06'],
             'text' => '🌙 Care & Wellness this Karwa Chauth! Flat 15% OFF on Medicines & Lab Tests — Use code KARWACHAUTH15',
         ],
         [
             'name' => 'Dhanteras',
             'code' => 'DHANTERAS25',
             'discount' => 25,
+            'dates' => ['2026-11-06', '2027-10-27', '2028-10-15'],
             'text' => '🪔 This Dhanteras, invest in your health! Flat 25% OFF on Medicines & Lab Tests — Use code DHANTERAS25',
         ],
         [
             'name' => 'Diwali',
             'code' => 'DIWALI25',
             'discount' => 25,
+            'dates' => ['2026-11-08', '2027-10-29', '2028-10-17'],
             'text' => '🎉 Celebrate the Festival of Lights with Special Savings! Flat 25% OFF on Medicines & Lab Tests — Use code DIWALI25',
         ],
         [
             'name' => 'Chhath Puja',
             'code' => 'CHHATH20',
             'discount' => 20,
+            'dates' => ['2026-11-15', '2027-11-04', '2028-10-23'],
             'text' => '☀️ Healthy Blessings this Chhath Puja! Flat 20% OFF on Medicines & Lab Tests — Use code CHHATH20',
         ],
         [
             'name' => 'New Year',
             'code' => 'NEWYEAR20',
             'discount' => 20,
+            'dates' => ['2026-01-01', '2027-01-01', '2028-01-01', '2029-01-01'],
             'text' => '🎄 Ring in a Healthy New Year! Flat 20% OFF on Medicines & Lab Tests — Use code NEWYEAR20',
         ],
     ];
+}
+
+/**
+ * Returns the single nearest upcoming (or today's) festival offer in Asia/Kolkata time.
+ */
+function get_upcoming_festival_offer(): array {
+    $tz = new DateTimeZone('Asia/Kolkata');
+    $today = (new DateTimeImmutable('now', $tz))->format('Y-m-d');
+
+    $offers = get_festival_offers();
+    $bestOffer = $offers[0];
+    $bestDate = null;
+
+    foreach ($offers as $offer) {
+        foreach ($offer['dates'] as $dateStr) {
+            if ($dateStr >= $today && ($bestDate === null || $dateStr < $bestDate)) {
+                $bestDate = $dateStr;
+                $bestOffer = $offer;
+            }
+        }
+    }
+
+    return $bestOffer;
 }
 
 function ensure_festival_coupons(PDO $pdo): void {
@@ -127,7 +168,7 @@ function ensure_festival_coupons(PDO $pdo): void {
             return;
         }
     } catch (PDOException $e) {
-        // site_migrations may not exist yet; ensure_restock_tables creates it if available
+        // site_migrations may not exist yet
     }
 
     try {
